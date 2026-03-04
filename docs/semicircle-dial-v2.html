@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveBox - 半圆形转盘设计 v2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #000000;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --text-primary: #F5F5F7;
+            --text-secondary: #A1A1A6;
+            --text-dim: #6E6E73;
+            --titanium-silver: #B8B9BB;
+            --titanium-gray: #848789;
+            --violet-primary: #8B5CF6;
+            --pink-primary: #EC4899;
+            --live-green: #34D399;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* Phone Frame */
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: var(--bg-deep);
+            border-radius: 50px;
+            border: 4px solid #1C1C1E;
+            margin: 0 auto 60px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 34px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+
+        .phone-content {
+            width: 100%;
+            height: 100%;
+            padding: 60px 20px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Station Icon */
+        .station-icon-area {
+            text-align: center;
+            padding: 40px 0 20px;
+        }
+
+        .station-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 30px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4);
+            position: relative;
+        }
+
+        .live-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: var(--live-green);
+            border-radius: 50%;
+            border: 3px solid var(--bg-deep);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .station-name {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .station-freq {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        /* Semi-circle Dial */
+        .dial-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding-bottom: 20px;
+        }
+
+        .dial-info-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 0 10px 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .info-value {
+            font-size: 13px;
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        .info-rating {
+            color: #FFD700;
+        }
+
+        /* The actual semi-circle dial */
+        .semicircle-dial {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .dial-arc {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            height: 170px;
+            border: 3px solid var(--border-glass);
+            border-bottom: none;
+            border-radius: 170px 170px 0 0;
+            background: radial-gradient(ellipse at bottom, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+        }
+
+        .dial-stations {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            height: 170px;
+        }
+
+        .dial-station {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform-origin: bottom center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dial-station:hover .station-dot {
+            transform: scale(1.5);
+            box-shadow: 0 0 20px var(--violet-primary);
+        }
+
+        .dial-station.active .station-dot {
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            transform: scale(1.8);
+            box-shadow: 0 0 30px var(--violet-primary);
+        }
+
+        .dial-station.active .station-label {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .station-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--titanium-silver);
+            border-radius: 50%;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .station-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        /* Center pointer */
+        .dial-pointer {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 160px;
+            background: linear-gradient(to top, var(--violet-primary), var(--pink-primary));
+            border-radius: 2px;
+            transform-origin: bottom center;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+            animation: pointerMove 8s ease-in-out infinite;
+        }
+
+        @keyframes pointerMove {
+            0%, 100% { transform: translateX(-50%) rotate(-60deg); }
+            50% { transform: translateX(-50%) rotate(60deg); }
+        }
+
+        .dial-center {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--titanium-silver), var(--titanium-gray));
+            border-radius: 50%;
+            border: 3px solid var(--bg-deep);
+            z-index: 11;
+        }
+
+        /* Schemes Grid */
+        .schemes-title {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 40px;
+        }
+
+        .scheme-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .scheme-card.recommended {
+            border: 2px solid var(--violet-primary);
+        }
+
+        .scheme-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .scheme-number {
+            font-size: 12px;
+            color: var(--violet-primary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .scheme-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            color: white;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        /* Scheme A: Classic Arc */
+        .scheme-preview {
+            height: 300px;
+            background: var(--bg-deep);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 20px;
+        }
+
+        /* Scheme A - Carousel Arc */
+        .carousel-arc {
+            position: relative;
+            width: 340px;
+            height: 200px;
+        }
+
+        .carousel-arc .arc-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 170px;
+            border: 2px solid var(--border-glass);
+            border-bottom: none;
+            border-radius: 170px 170px 0 0;
+            background: radial-gradient(ellipse at bottom center, rgba(139, 92, 246, 0.08) 0%, transparent 60%);
+        }
+
+        .carousel-items {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 320px;
+            height: 160px;
+            transform: translateX(-50%);
+        }
+
+        .carousel-item {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform-origin: bottom center;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .carousel-item .item-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            min-width: 80px;
+            transform: translateX(-50%);
+            transition: all 0.3s ease;
+        }
+
+        .carousel-item.active .item-content {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            border-color: var(--violet-primary);
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .carousel-item .item-freq {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .carousel-item .item-name {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .carousel-pointer {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-bottom: 20px solid var(--violet-primary);
+            filter: drop-shadow(0 0 10px var(--violet-primary));
+            z-index: 10;
+        }
+
+        /* Scheme B - Tick Scale */
+        .tick-scale {
+            position: relative;
+            width: 340px;
+            height: 200px;
+        }
+
+        .tick-arc {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 170px;
+            border: 2px solid var(--border-glass);
+            border-bottom: none;
+            border-radius: 170px 170px 0 0;
+        }
+
+        .tick-marks {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 160px;
+        }
+
+        .tick-mark {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform-origin: bottom center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tick-line {
+            width: 2px;
+            height: 20px;
+            background: var(--titanium-silver);
+            margin-bottom: 6px;
+        }
+
+        .tick-mark.major .tick-line {
+            height: 30px;
+            width: 3px;
+            background: var(--text-primary);
+        }
+
+        .tick-mark.active .tick-line {
+            background: linear-gradient(to top, var(--violet-primary), var(--pink-primary));
+            box-shadow: 0 0 10px var(--violet-primary);
+        }
+
+        .tick-label {
+            font-size: 9px;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .tick-mark.major .tick-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .tick-mark.active .tick-label {
+            color: var(--violet-primary);
+        }
+
+        .tick-needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) rotate(15deg);
+            width: 4px;
+            height: 150px;
+            background: linear-gradient(to top, #FF3B30, #FF6B6B);
+            border-radius: 2px;
+            transform-origin: bottom center;
+            box-shadow: 0 0 15px rgba(255, 59, 48, 0.5);
+            z-index: 10;
+            animation: needleSwing 6s ease-in-out infinite;
+        }
+
+        @keyframes needleSwing {
+            0%, 100% { transform: translateX(-50%) rotate(-50deg); }
+            50% { transform: translateX(-50%) rotate(50deg); }
+        }
+
+        .tick-center {
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            background: var(--titanium-silver);
+            border-radius: 50%;
+            border: 3px solid var(--bg-deep);
+            z-index: 11;
+        }
+
+        /* Scheme C - Card Wheel */
+        .card-wheel {
+            position: relative;
+            width: 360px;
+            height: 220px;
+        }
+
+        .wheel-track {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            border: 2px solid var(--border-glass);
+            border-bottom: none;
+            border-radius: 180px 180px 0 0;
+            overflow: hidden;
+        }
+
+        .wheel-cards {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            height: 170px;
+        }
+
+        .wheel-card {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform-origin: bottom center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .wheel-card .card-inner {
+            width: 100px;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            text-align: center;
+            transform: translateX(-50%);
+            backdrop-filter: blur(10px);
+        }
+
+        .wheel-card.active .card-inner {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(236, 72, 153, 0.15));
+            border-color: var(--violet-primary);
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.3);
+            transform: translateX(-50%) scale(1.15);
+        }
+
+        .wheel-card .card-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .wheel-card .card-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .wheel-card .card-freq {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .wheel-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--violet-primary), transparent);
+            border-radius: 2px;
+        }
+
+        /* Scheme D - Minimal Dots */
+        .minimal-dots {
+            position: relative;
+            width: 340px;
+            height: 200px;
+        }
+
+        .dots-arc {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 170px;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-bottom: none;
+            border-radius: 170px 170px 0 0;
+        }
+
+        .dots-container {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 160px;
+        }
+
+        .dot-item {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform-origin: bottom center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .dot-circle {
+            width: 16px;
+            height: 16px;
+            background: var(--titanium-gray);
+            border-radius: 50%;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .dot-item:hover .dot-circle {
+            transform: scale(1.3);
+            background: var(--titanium-silver);
+        }
+
+        .dot-item.active .dot-circle {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            box-shadow: 0 0 30px var(--violet-primary);
+        }
+
+        .dot-text {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .dot-item:hover .dot-text,
+        .dot-item.active .dot-text {
+            opacity: 1;
+            color: var(--text-primary);
+        }
+
+        .dots-pointer {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 170px;
+            background: linear-gradient(to top, var(--violet-primary), transparent);
+        }
+
+        .dots-pointer::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: var(--violet-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--violet-primary);
+        }
+
+        /* Info section */
+        .scheme-info {
+            padding: 20px;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .swiftui-note {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--violet-primary);
+        }
+
+        .swiftui-note strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Selected station detail panel - for all schemes */
+        .detail-panel {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 16px 20px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .detail-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .detail-freq {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .detail-meta {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        .detail-rating {
+            color: #FFD700;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>半圆形转盘选择器 v2</h1>
+            <p>真正的半圆形设计 · 电台信息直接显示在弧线上 · SwiftUI原生组件实现</p>
+        </header>
+
+        <!-- Main Preview in Phone Frame -->
+        <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-content">
+                <!-- Station Icon -->
+                <div class="station-icon-area">
+                    <div class="station-icon">
+                        📻
+                        <div class="live-badge"></div>
+                    </div>
+                    <div class="station-name">北京交通广播</div>
+                    <div class="station-freq">FM 103.9 MHz</div>
+                </div>
+
+                <!-- Dial Container -->
+                <div class="dial-container">
+                    <!-- Info Panel -->
+                    <div class="dial-info-panel">
+                        <div class="info-row">
+                            <span class="info-label">类型</span>
+                            <span class="info-value">🚗 交通广播</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">影响力</span>
+                            <span class="info-value info-rating">★★★★★</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">覆盖范围</span>
+                            <span class="info-value">北京及周边地区</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">特色节目</span>
+                            <span class="info-value">一路畅通</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">目标听众</span>
+                            <span class="info-value">通勤人群、车主</span>
+                        </div>
+                    </div>
+
+                    <!-- Semi-circle Dial -->
+                    <div class="semicircle-dial">
+                        <div class="dial-arc"></div>
+                        <div class="dial-stations">
+                            <!-- Stations positioned along the arc -->
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(-70deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">KEXP</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(-55deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">SomaFM</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(-40deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">YES 933</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(-25deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">上海101</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(-10deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">中国之声</div>
+                            </div>
+                            <div class="dial-station active" style="transform: translateX(-50%) rotate(5deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">北京交通</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(20deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">上海交通</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(35deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">浙江交通</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(50deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">CRI Hit</div>
+                            </div>
+                            <div class="dial-station" style="transform: translateX(-50%) rotate(65deg) translateY(-150px);">
+                                <div class="station-dot"></div>
+                                <div class="station-label">RTHK</div>
+                            </div>
+                        </div>
+                        <div class="dial-pointer"></div>
+                        <div class="dial-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Design Schemes -->
+        <h2 class="schemes-title">4种半圆形转盘设计方案</h2>
+
+        <div class="schemes-grid">
+            <!-- Scheme A: Carousel Arc -->
+            <div class="scheme-card recommended">
+                <div class="scheme-header">
+                    <div class="scheme-number">方案 A</div>
+                    <div class="scheme-title">卡片弧线轮播 <span class="badge">推荐</span></div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="detail-panel">
+                        <div class="detail-name">北京交通广播</div>
+                        <div class="detail-freq">FM 103.9</div>
+                        <div class="detail-meta">🚗 交通 · 北京</div>
+                        <div class="detail-rating">★★★★★</div>
+                    </div>
+                    <div class="carousel-arc">
+                        <div class="arc-bg"></div>
+                        <div class="carousel-items">
+                            <div class="carousel-item" style="transform: translateX(-50%) rotate(-60deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%) rotate(60deg);">
+                                    <div class="item-freq">90.3</div>
+                                    <div class="item-name">KEXP</div>
+                                </div>
+                            </div>
+                            <div class="carousel-item" style="transform: translateX(-50%) rotate(-40deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%) rotate(40deg);">
+                                    <div class="item-freq">93.3</div>
+                                    <div class="item-name">YES 933</div>
+                                </div>
+                            </div>
+                            <div class="carousel-item" style="transform: translateX(-50%) rotate(-20deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%) rotate(20deg);">
+                                    <div class="item-freq">106.1</div>
+                                    <div class="item-name">中国之声</div>
+                                </div>
+                            </div>
+                            <div class="carousel-item active" style="transform: translateX(-50%) rotate(0deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%);">
+                                    <div class="item-freq">103.9</div>
+                                    <div class="item-name">北京交通</div>
+                                </div>
+                            </div>
+                            <div class="carousel-item" style="transform: translateX(-50%) rotate(20deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%) rotate(-20deg);">
+                                    <div class="item-freq">105.7</div>
+                                    <div class="item-name">上海交通</div>
+                                </div>
+                            </div>
+                            <div class="carousel-item" style="transform: translateX(-50%) rotate(40deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%) rotate(-40deg);">
+                                    <div class="item-freq">93.0</div>
+                                    <div class="item-name">浙江交通</div>
+                                </div>
+                            </div>
+                            <div class="carousel-item" style="transform: translateX(-50%) rotate(60deg) translateY(-140px);">
+                                <div class="item-content" style="transform: translateX(-50%) rotate(-60deg);">
+                                    <div class="item-freq">88.7</div>
+                                    <div class="item-name">CRI Hit</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-pointer"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <p class="info-text">
+                        电台卡片沿半圆弧线排列，滑动旋转选择。选中的卡片放大高亮，顶部三角指针指示当前位置。上方面板显示详细信息。
+                    </p>
+                    <div class="swiftui-note">
+                        <strong>SwiftUI 组件</strong>
+                        GeometryReader + ForEach + rotationEffect + DragGesture + matchedGeometryEffect
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheme B: Tick Scale -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">方案 B</div>
+                    <div class="scheme-title">刻度尺指针盘</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="detail-panel">
+                        <div class="detail-name">上海动感101</div>
+                        <div class="detail-freq">FM 101.7</div>
+                        <div class="detail-meta">🎵 音乐 · 上海</div>
+                        <div class="detail-rating">★★★★★</div>
+                    </div>
+                    <div class="tick-scale">
+                        <div class="tick-arc"></div>
+                        <div class="tick-marks">
+                            <div class="tick-mark major" style="transform: translateX(-50%) rotate(-65deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(65deg);"></div>
+                                <div class="tick-label" style="transform: rotate(65deg);">88.7</div>
+                            </div>
+                            <div class="tick-mark" style="transform: translateX(-50%) rotate(-52deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(52deg);"></div>
+                                <div class="tick-label" style="transform: rotate(52deg);">93.3</div>
+                            </div>
+                            <div class="tick-mark major" style="transform: translateX(-50%) rotate(-39deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(39deg);"></div>
+                                <div class="tick-label" style="transform: rotate(39deg);">96.6</div>
+                            </div>
+                            <div class="tick-mark" style="transform: translateX(-50%) rotate(-26deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(26deg);"></div>
+                                <div class="tick-label" style="transform: rotate(26deg);">99.2</div>
+                            </div>
+                            <div class="tick-mark major active" style="transform: translateX(-50%) rotate(-13deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(13deg);"></div>
+                                <div class="tick-label" style="transform: rotate(13deg);">101.7</div>
+                            </div>
+                            <div class="tick-mark" style="transform: translateX(-50%) rotate(0deg) translateY(-145px);">
+                                <div class="tick-line"></div>
+                                <div class="tick-label">103.9</div>
+                            </div>
+                            <div class="tick-mark major" style="transform: translateX(-50%) rotate(13deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(-13deg);"></div>
+                                <div class="tick-label" style="transform: rotate(-13deg);">105.7</div>
+                            </div>
+                            <div class="tick-mark" style="transform: translateX(-50%) rotate(26deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(-26deg);"></div>
+                                <div class="tick-label" style="transform: rotate(-26deg);">106.1</div>
+                            </div>
+                            <div class="tick-mark major" style="transform: translateX(-50%) rotate(39deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(-39deg);"></div>
+                                <div class="tick-label" style="transform: rotate(-39deg);">107.5</div>
+                            </div>
+                            <div class="tick-mark" style="transform: translateX(-50%) rotate(52deg) translateY(-145px);">
+                                <div class="tick-line" style="transform: rotate(-52deg);"></div>
+                                <div class="tick-label" style="transform: rotate(-52deg);">108.0</div>
+                            </div>
+                        </div>
+                        <div class="tick-needle"></div>
+                        <div class="tick-center"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <p class="info-text">
+                        经典收音机刻度盘风格。频率数字沿弧线分布，红色指针指向当前电台。滑动指针或点击刻度切换。主刻度显示频率，触觉反馈精确。
+                    </p>
+                    <div class="swiftui-note">
+                        <strong>SwiftUI 组件</strong>
+                        Path + Canvas + rotationEffect + sensoryFeedback + withAnimation(.spring)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheme C: Card Wheel -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">方案 C</div>
+                    <div class="scheme-title">立体卡片轮盘</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="detail-panel">
+                        <div class="detail-name">CRI Hit FM</div>
+                        <div class="detail-freq">FM 88.7</div>
+                        <div class="detail-meta">🎵 国际流行 · 北京</div>
+                        <div class="detail-rating">★★★★★</div>
+                    </div>
+                    <div class="card-wheel">
+                        <div class="wheel-track"></div>
+                        <div class="wheel-cards">
+                            <div class="wheel-card" style="transform: translateX(-50%) rotate(-50deg) translateY(-130px);">
+                                <div class="card-inner" style="transform: translateX(-50%) rotate(50deg);">
+                                    <div class="card-icon">🌏</div>
+                                    <div class="card-name">KEXP</div>
+                                    <div class="card-freq">FM 90.3</div>
+                                </div>
+                            </div>
+                            <div class="wheel-card" style="transform: translateX(-50%) rotate(-25deg) translateY(-130px);">
+                                <div class="card-inner" style="transform: translateX(-50%) rotate(25deg);">
+                                    <div class="card-icon">🇸🇬</div>
+                                    <div class="card-name">YES 933</div>
+                                    <div class="card-freq">FM 93.3</div>
+                                </div>
+                            </div>
+                            <div class="wheel-card active" style="transform: translateX(-50%) rotate(0deg) translateY(-130px);">
+                                <div class="card-inner" style="transform: translateX(-50%);">
+                                    <div class="card-icon">🎵</div>
+                                    <div class="card-name">CRI Hit</div>
+                                    <div class="card-freq">FM 88.7</div>
+                                </div>
+                            </div>
+                            <div class="wheel-card" style="transform: translateX(-50%) rotate(25deg) translateY(-130px);">
+                                <div class="card-inner" style="transform: translateX(-50%) rotate(-25deg);">
+                                    <div class="card-icon">🚗</div>
+                                    <div class="card-name">北京交通</div>
+                                    <div class="card-freq">FM 103.9</div>
+                                </div>
+                            </div>
+                            <div class="wheel-card" style="transform: translateX(-50%) rotate(50deg) translateY(-130px);">
+                                <div class="card-inner" style="transform: translateX(-50%) rotate(-50deg);">
+                                    <div class="card-icon">📰</div>
+                                    <div class="card-name">中国之声</div>
+                                    <div class="card-freq">FM 106.1</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wheel-indicator"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <p class="info-text">
+                        带图标的卡片沿半圆轨道排列。每张卡片显示电台图标、名称和频率。选中卡片放大突出，底部渐变指示器标记中心位置。
+                    </p>
+                    <div class="swiftui-note">
+                        <strong>SwiftUI 组件</strong>
+                        ScrollView + LazyHStack + scaleEffect + rotation3DEffect + blur + shadow
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheme D: Minimal Dots -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">方案 D</div>
+                    <div class="scheme-title">极简圆点弧线</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="detail-panel">
+                        <div class="detail-name">中国之声</div>
+                        <div class="detail-freq">FM 106.1</div>
+                        <div class="detail-meta">📰 新闻 · 全国</div>
+                        <div class="detail-rating">★★★★★</div>
+                    </div>
+                    <div class="minimal-dots">
+                        <div class="dots-arc"></div>
+                        <div class="dots-container">
+                            <div class="dot-item" style="transform: translateX(-50%) rotate(-60deg) translateY(-140px);">
+                                <div class="dot-circle" style="transform: rotate(60deg);"></div>
+                                <div class="dot-text" style="transform: rotate(60deg);">KEXP<br>90.3</div>
+                            </div>
+                            <div class="dot-item" style="transform: translateX(-50%) rotate(-40deg) translateY(-140px);">
+                                <div class="dot-circle" style="transform: rotate(40deg);"></div>
+                                <div class="dot-text" style="transform: rotate(40deg);">YES<br>93.3</div>
+                            </div>
+                            <div class="dot-item" style="transform: translateX(-50%) rotate(-20deg) translateY(-140px);">
+                                <div class="dot-circle" style="transform: rotate(20deg);"></div>
+                                <div class="dot-text" style="transform: rotate(20deg);">经济<br>96.6</div>
+                            </div>
+                            <div class="dot-item active" style="transform: translateX(-50%) rotate(0deg) translateY(-140px);">
+                                <div class="dot-circle"></div>
+                                <div class="dot-text">中国之声<br>106.1</div>
+                            </div>
+                            <div class="dot-item" style="transform: translateX(-50%) rotate(20deg) translateY(-140px);">
+                                <div class="dot-circle" style="transform: rotate(-20deg);"></div>
+                                <div class="dot-text" style="transform: rotate(-20deg);">北京<br>103.9</div>
+                            </div>
+                            <div class="dot-item" style="transform: translateX(-50%) rotate(40deg) translateY(-140px);">
+                                <div class="dot-circle" style="transform: rotate(-40deg);"></div>
+                                <div class="dot-text" style="transform: rotate(-40deg);">上海<br>105.7</div>
+                            </div>
+                            <div class="dot-item" style="transform: translateX(-50%) rotate(60deg) translateY(-140px);">
+                                <div class="dot-circle" style="transform: rotate(-60deg);"></div>
+                                <div class="dot-text" style="transform: rotate(-60deg);">Hit FM<br>88.7</div>
+                            </div>
+                        </div>
+                        <div class="dots-pointer"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <p class="info-text">
+                        最极简的设计。电台以圆点形式分布在弧线上，悬停或选中时显示名称和频率。中心发光指针标记选中位置，整体风格宁静优雅。
+                    </p>
+                    <div class="swiftui-note">
+                        <strong>SwiftUI 组件</strong>
+                        Circle + Text + opacity + scaleEffect + shadow + contentShape(for larger tap area)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendation -->
+        <div style="margin-top: 60px; padding: 40px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1)); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 24px; text-align: center;">
+            <h2 style="font-size: 24px; margin-bottom: 16px;">推荐实现</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 24px;">
+                <strong>方案 A（卡片弧线轮播）</strong> 最适合您的需求：<br>
+                电台信息直接显示在半圆弧线上，滑动旋转选择，视觉清晰且交互直观。
+            </p>
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                <div style="padding: 16px 24px; background: var(--bg-card); border-radius: 12px;">
+                    <div style="font-size: 24px; font-weight: 700; color: var(--violet-primary);">2-3天</div>
+                    <div style="font-size: 12px; color: var(--text-dim);">开发时间</div>
+                </div>
+                <div style="padding: 16px 24px; background: var(--bg-card); border-radius: 12px;">
+                    <div style="font-size: 24px; font-weight: 700; color: var(--live-green);">31</div>
+                    <div style="font-size: 12px; color: var(--text-dim);">支持电台数</div>
+                </div>
+                <div style="padding: 16px 24px; background: var(--bg-card); border-radius: 12px;">
+                    <div style="font-size: 24px; font-weight: 700; color: var(--pink-primary);">100%</div>
+                    <div style="font-size: 12px; color: var(--text-dim);">SwiftUI原生</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

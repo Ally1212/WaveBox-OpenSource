@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WaveBox - 横屏适配设计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #000000;
+            color: #FFFFFF;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 32px 40px;
+            position: relative;
+        }
+
+        /* 竖屏布局 (默认) */
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* 音乐图标区域 */
+        .music-icon-wrapper {
+            position: relative;
+            margin-bottom: 48px;
+        }
+
+        .music-icon {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, #FFB800 0%, #FF9500 100%);
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(255, 184, 0, 0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .music-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+            border-radius: 32px;
+        }
+
+        .music-icon:active {
+            transform: scale(0.95);
+        }
+
+        /* SVG 音符图标 */
+        .music-note-svg {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .indicator-light {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #00FF00 0%, #00CC00 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.8), 0 0 40px rgba(0, 255, 0, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(0.85);
+            }
+        }
+
+        /* 电台信息 */
+        .station-info {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .station-name {
+            font-size: 36px;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .station-frequency {
+            font-size: 18px;
+            color: #8E8E93;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 80px;
+        }
+
+        .play-button {
+            width: 88px;
+            height: 88px;
+            background: linear-gradient(135deg, #FFB800 0%, #FF9500 100%);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 184, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, transparent 50%);
+            border-radius: 50%;
+        }
+
+        .play-button:active {
+            transform: scale(0.92);
+            box-shadow: 0 4px 16px rgba(255, 184, 0, 0.5);
+        }
+
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-left: 28px solid #000000;
+            border-top: 18px solid transparent;
+            border-bottom: 18px solid transparent;
+            margin-left: 6px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.2s ease;
+        }
+
+        .pause-icon {
+            width: 28px;
+            height: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pause-icon::before,
+        .pause-icon::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 100%;
+            background: #000000;
+            border-radius: 2px;
+        }
+
+        .pause-icon::before {
+            left: 2px;
+        }
+
+        .pause-icon::after {
+            right: 2px;
+        }
+
+        .next-button {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .next-button:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .next-icon-svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* 定时按钮 */
+        .timer-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 32px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .timer-button:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.96);
+        }
+
+        .timer-icon-svg {
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+        }
+
+        /* ========== 横屏布局 ========== */
+        @media screen and (orientation: landscape) {
+            .container {
+                padding: 32px 48px;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .content-wrapper {
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                gap: 80px;
+                max-width: 900px;
+            }
+
+            /* 左侧：音乐图标 */
+            .left-section {
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .music-icon-wrapper {
+                margin-bottom: 0;
+            }
+
+            .music-icon {
+                width: 200px;
+                height: 200px;
+                border-radius: 48px;
+                box-shadow: 0 16px 56px rgba(255, 184, 0, 0.4);
+            }
+
+            .music-icon::before {
+                border-radius: 48px;
+            }
+
+            .music-note-svg {
+                width: 100px;
+                height: 100px;
+            }
+
+            .indicator-light {
+                top: -4px;
+                right: -4px;
+                width: 24px;
+                height: 24px;
+            }
+
+            /* 右侧：信息和控制 */
+            .right-section {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 28px;
+            }
+
+            .station-info {
+                text-align: left;
+                margin-bottom: 0;
+            }
+
+            .station-name {
+                font-size: 48px;
+                margin-bottom: 8px;
+            }
+
+            .station-frequency {
+                font-size: 22px;
+            }
+
+            .controls {
+                margin-bottom: 0;
+                gap: 20px;
+            }
+
+            .play-button {
+                width: 80px;
+                height: 80px;
+            }
+
+            .play-icon {
+                border-left-width: 26px;
+                border-top-width: 16px;
+                border-bottom-width: 16px;
+                margin-left: 5px;
+            }
+
+            .next-button {
+                width: 56px;
+                height: 56px;
+            }
+
+            .next-icon-svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .timer-button {
+                padding: 14px 28px;
+                font-size: 15px;
+                min-width: 150px;
+            }
+        }
+
+        /* 小屏幕横屏优化 */
+        @media screen and (orientation: landscape) and (max-height: 450px) {
+            .container {
+                padding: 20px 32px;
+            }
+
+            .content-wrapper {
+                gap: 56px;
+            }
+
+            .music-icon {
+                width: 150px;
+                height: 150px;
+                border-radius: 36px;
+            }
+
+            .music-note-svg {
+                width: 80px;
+                height: 80px;
+            }
+
+            .station-name {
+                font-size: 36px;
+            }
+
+            .station-frequency {
+                font-size: 18px;
+            }
+
+            .right-section {
+                gap: 20px;
+            }
+
+            .play-button {
+                width: 70px;
+                height: 70px;
+            }
+
+            .next-button {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        /* 触摸反馈增强 */
+        @media (hover: hover) {
+            .play-button:hover {
+                box-shadow: 0 12px 36px rgba(255, 184, 0, 0.5);
+                transform: translateY(-2px);
+            }
+
+            .next-button:hover {
+                background: rgba(255, 255, 255, 0.2);
+                transform: translateY(-2px);
+                border-color: rgba(255, 255, 255, 0.25);
+            }
+
+            .timer-button:hover {
+                background: rgba(255, 255, 255, 0.15);
+                border-color: rgba(255, 255, 255, 0.25);
+            }
+
+            .music-icon:hover {
+                transform: scale(1.02);
+            }
+        }
+
+        /* 方向指示器 (调试用) */
+        .orientation-indicator {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="orientation-indicator" id="orientationIndicator">竖屏</div>
+
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- 左侧：音乐图标 -->
+            <div class="left-section">
+                <div class="music-icon-wrapper">
+                    <div class="music-icon">
+                        <!-- 自定义音符 SVG -->
+                        <svg class="music-note-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 音符主体 -->
+                            <path d="M55 12V52C55 52 55 58 48 62C41 66 32 64 28 58C24 52 26 44 34 40C42 36 50 38 50 38V20L30 26V58" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <!-- 横线装饰 -->
+                            <line x1="20" y1="22" x2="42" y2="16" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="20" y1="32" x2="38" y2="27" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="20" y1="42" x2="34" y2="38" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="indicator-light"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：信息和控制 -->
+            <div class="right-section">
+                <!-- 电台信息 -->
+                <div class="station-info">
+                    <h1 class="station-name">音乐之声</h1>
+                    <p class="station-frequency">FM 90.0</p>
+                </div>
+
+                <!-- 播放控制 -->
+                <div class="controls">
+                    <button class="play-button" id="playButton" aria-label="播放">
+                        <div class="play-icon" id="playIcon"></div>
+                    </button>
+                    <button class="next-button" aria-label="下一曲">
+                        <!-- 下一曲 SVG 图标 -->
+                        <svg class="next-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 5V19L15 12L5 5Z" fill="white"/>
+                            <rect x="17" y="5" width="3" height="14" rx="1" fill="white"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 定时关闭 -->
+                <button class="timer-button">
+                    <!-- 定时器 SVG 图标 -->
+                    <svg class="timer-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="13" r="8" stroke="white" stroke-width="2"/>
+                        <path d="M12 9V13L15 15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M9 3H15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span>定时关闭</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 播放/暂停切换
+        const playButton = document.getElementById('playButton');
+        const playIcon = document.getElementById('playIcon');
+        let isPlaying = false;
+
+        playButton.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+
+            if (isPlaying) {
+                // 切换到暂停图标
+                playIcon.className = '';
+                playIcon.innerHTML = '';
+                playIcon.style.cssText = '';
+
+                const pauseIcon = document.createElement('div');
+                pauseIcon.className = 'pause-icon';
+                playIcon.replaceWith(pauseIcon);
+                pauseIcon.id = 'playIcon';
+            } else {
+                // 切换到播放图标
+                const currentIcon = document.getElementById('playIcon');
+                const newPlayIcon = document.createElement('div');
+                newPlayIcon.className = 'play-icon';
+                newPlayIcon.id = 'playIcon';
+                currentIcon.replaceWith(newPlayIcon);
+            }
+        });
+
+        // 屏幕方向检测
+        const indicator = document.getElementById('orientationIndicator');
+
+        function updateOrientation() {
+            const isLandscape = window.innerWidth > window.innerHeight;
+            indicator.textContent = isLandscape ? '横屏' : '竖屏';
+        }
+
+        window.addEventListener('resize', updateOrientation);
+        window.addEventListener('orientationchange', updateOrientation);
+        updateOrientation();
+
+        // 添加触摸反馈
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('touchstart', () => {
+                btn.style.opacity = '0.9';
+            });
+            btn.addEventListener('touchend', () => {
+                btn.style.opacity = '1';
+            });
+        });
+    </script>
+</body>
+</html>

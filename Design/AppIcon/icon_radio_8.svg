@@ -1,0 +1,27 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg8" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f0518"/>
+      <stop offset="100%" style="stop-color:#0a0a0f"/>
+    </linearGradient>
+    <linearGradient id="ac8" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ec4899"/>
+      <stop offset="50%" style="stop-color:#a855f7"/>
+      <stop offset="100%" style="stop-color:#6366f1"/>
+    </linearGradient>
+    <filter id="g8">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg8)"/>
+  <!-- 调谐指针 (半圆仪表盘) -->
+  <g filter="url(#g8)">
+    <!-- 刻度弧 -->
+    <path d="M200 600 A340 340 0 0 1 824 600" fill="none" stroke="url(#ac8)" stroke-width="16" opacity="0.3"/>
+    <!-- 主指针 -->
+    <line x1="512" y1="600" x2="380" y2="340" stroke="url(#ac8)" stroke-width="24" stroke-linecap="round"/>
+    <!-- 中心点 -->
+    <circle cx="512" cy="600" r="48" fill="url(#ac8)"/>
+  </g>
+</svg>

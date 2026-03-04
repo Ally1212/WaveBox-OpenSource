@@ -1,0 +1,733 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08F0E46B62B022C69D65A1E3 /* SoundSourcePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74818FC52AC6508F45CA652C /* SoundSourcePickerView.swift */; };
+		76F1509BE99BD88191A5392E /* SoundSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25AA566C9A9CF09808E4F91 /* SoundSource.swift */; };
+		A100000000000001 /* WaveBoxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000001 /* WaveBoxApp.swift */; };
+		A100000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000002 /* ContentView.swift */; };
+		A100000000000003 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000003 /* Theme.swift */; };
+		A100000000000004 /* Station.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000004 /* Station.swift */; };
+		A100000000000005 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000005 /* AppState.swift */; };
+		A100000000000006 /* ParticleBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000006 /* ParticleBackground.swift */; };
+		A100000000000007 /* WaveVisualizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000007 /* WaveVisualizer.swift */; };
+		A100000000000008 /* StationCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000008 /* StationCard.swift */; };
+		A100000000000009 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000009 /* OnboardingView.swift */; };
+		A100000000000010 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000010 /* PlayerView.swift */; };
+		A100000000000011 /* LandscapePlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000011 /* LandscapePlayerView.swift */; };
+		A100000000000013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A200000000000013 /* Assets.xcassets */; };
+		A100000000000014 /* AudioPlayerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000014 /* AudioPlayerService.swift */; };
+		A100000000000016 /* HapticFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000016 /* HapticFeedback.swift */; };
+		A100000000000017 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000017 /* DesignTokens.swift */; };
+		A100000000000019 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000019 /* SceneDelegate.swift */; };
+		A100000000000020 /* LeftSemicircleDialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000020 /* LeftSemicircleDialView.swift */; };
+		A100000000000021 /* CircularCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000021 /* CircularCarouselView.swift */; };
+		D97FAC6133770864E1097E3A /* Logger+WaveBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 953E6AF798A11F4D05078920 /* Logger+WaveBox.swift */; };
+		DAB3CDF92F0988AE00834F8A /* InterfaceOrientation in Frameworks */ = {isa = PBXBuildFile; productRef = DAB3CDF82F0988AE00834F8A /* InterfaceOrientation */; };
+		IN10000000000001 /* PlayPauseIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000005 /* PlayPauseIntent.swift */; };
+		IN10000000000002 /* NextStationIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000006 /* NextStationIntent.swift */; };
+		IN10000000000003 /* PreviousStationIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000007 /* PreviousStationIntent.swift */; };
+		IN10000000000004 /* SelectStationIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000008 /* SelectStationIntent.swift */; };
+		IN10000000000005 /* ToggleFavoriteIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000009 /* ToggleFavoriteIntent.swift */; };
+		REG10000000001 /* Region.swift in Sources */ = {isa = PBXBuildFile; fileRef = REG20000000001 /* Region.swift */; };
+		REG10000000002 /* RegionTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = REG20000000002 /* RegionTabBar.swift */; };
+		SH10000000000001 /* SharedStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = SH20000000000001 /* SharedStation.swift */; };
+		SH10000000000002 /* SharedUserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = SH20000000000002 /* SharedUserDefaults.swift */; };
+		SH10000000000003 /* WidgetDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = SH20000000000003 /* WidgetDataManager.swift */; };
+		SR1717090000000B /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SR2576110000000A /* SearchView.swift */; };
+		WG10000000000001 /* WaveBoxWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000001 /* WaveBoxWidgetBundle.swift */; };
+		WG10000000000002 /* NowPlayingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000002 /* NowPlayingWidget.swift */; };
+		WG10000000000003 /* ControlConsoleWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000003 /* ControlConsoleWidget.swift */; };
+		WG10000000000004 /* WidgetDesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000004 /* WidgetDesignTokens.swift */; };
+		WG10000000000005 /* PlayPauseIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000005 /* PlayPauseIntent.swift */; };
+		WG10000000000006 /* NextStationIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000006 /* NextStationIntent.swift */; };
+		WG10000000000007 /* PreviousStationIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000007 /* PreviousStationIntent.swift */; };
+		WG10000000000008 /* SelectStationIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000008 /* SelectStationIntent.swift */; };
+		WG10000000000009 /* ToggleFavoriteIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = WG20000000000009 /* ToggleFavoriteIntent.swift */; };
+		WG1000000000000A /* SharedStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = SH20000000000001 /* SharedStation.swift */; };
+		WG1000000000000B /* SharedUserDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = SH20000000000002 /* SharedUserDefaults.swift */; };
+		WG1000000000000C /* WaveBoxWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = WG30000000000001 /* WaveBoxWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		WG40000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A900000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = WG50000000000001;
+			remoteInfo = WaveBoxWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		WG60000000000001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				WG1000000000000C /* WaveBoxWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		74818FC52AC6508F45CA652C /* SoundSourcePickerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SoundSourcePickerView.swift; path = ../../../WaveBox/Sources/Views/SoundSourcePickerView.swift; sourceTree = "<group>"; };
+		953E6AF798A11F4D05078920 /* Logger+WaveBox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Logger+WaveBox.swift"; sourceTree = "<group>"; };
+		A200000000000001 /* WaveBoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveBoxApp.swift; sourceTree = "<group>"; };
+		A200000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A200000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A200000000000004 /* Station.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Station.swift; sourceTree = "<group>"; };
+		A200000000000005 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		A200000000000006 /* ParticleBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParticleBackground.swift; sourceTree = "<group>"; };
+		A200000000000007 /* WaveVisualizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveVisualizer.swift; sourceTree = "<group>"; };
+		A200000000000008 /* StationCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationCard.swift; sourceTree = "<group>"; };
+		A200000000000009 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A200000000000010 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
+		A200000000000011 /* LandscapePlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandscapePlayerView.swift; sourceTree = "<group>"; };
+		A200000000000013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A200000000000014 /* AudioPlayerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerService.swift; sourceTree = "<group>"; };
+		A200000000000016 /* HapticFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticFeedback.swift; sourceTree = "<group>"; };
+		A200000000000017 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
+		A200000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A200000000000019 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		A200000000000020 /* LeftSemicircleDialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeftSemicircleDialView.swift; sourceTree = "<group>"; };
+		A200000000000021 /* CircularCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularCarouselView.swift; sourceTree = "<group>"; };
+		A200000000000022 /* WaveBox.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WaveBox.entitlements; sourceTree = "<group>"; };
+		A300000000000001 /* WaveBox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WaveBox.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B25AA566C9A9CF09808E4F91 /* SoundSource.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SoundSource.swift; path = ../../../WaveBox/Sources/Models/SoundSource.swift; sourceTree = "<group>"; };
+		REG20000000001 /* Region.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Region.swift; sourceTree = "<group>"; };
+		REG20000000002 /* RegionTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionTabBar.swift; sourceTree = "<group>"; };
+		SH20000000000001 /* SharedStation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStation.swift; sourceTree = "<group>"; };
+		SH20000000000002 /* SharedUserDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUserDefaults.swift; sourceTree = "<group>"; };
+		SH20000000000003 /* WidgetDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDataManager.swift; sourceTree = "<group>"; };
+		SR2576110000000A /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
+		WG20000000000001 /* WaveBoxWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveBoxWidgetBundle.swift; sourceTree = "<group>"; };
+		WG20000000000002 /* NowPlayingWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingWidget.swift; sourceTree = "<group>"; };
+		WG20000000000003 /* ControlConsoleWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlConsoleWidget.swift; sourceTree = "<group>"; };
+		WG20000000000004 /* WidgetDesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDesignTokens.swift; sourceTree = "<group>"; };
+		WG20000000000005 /* PlayPauseIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayPauseIntent.swift; sourceTree = "<group>"; };
+		WG20000000000006 /* NextStationIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextStationIntent.swift; sourceTree = "<group>"; };
+		WG20000000000007 /* PreviousStationIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviousStationIntent.swift; sourceTree = "<group>"; };
+		WG20000000000008 /* SelectStationIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectStationIntent.swift; sourceTree = "<group>"; };
+		WG20000000000009 /* ToggleFavoriteIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleFavoriteIntent.swift; sourceTree = "<group>"; };
+		WG2000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		WG2000000000000B /* WaveBoxWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WaveBoxWidget.entitlements; sourceTree = "<group>"; };
+		WG30000000000001 /* WaveBoxWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WaveBoxWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A400000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DAB3CDF92F0988AE00834F8A /* InterfaceOrientation in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		WG70000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A500000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A500000000000002 /* WaveBox */,
+				WG80000000000001 /* WaveBoxWidget */,
+				A500000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A500000000000002 /* WaveBox */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000022 /* WaveBox.entitlements */,
+				A200000000000018 /* Info.plist */,
+				A500000000000004 /* Sources */,
+				A200000000000013 /* Assets.xcassets */,
+			);
+			path = WaveBox;
+			sourceTree = "<group>";
+		};
+		A500000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A300000000000001 /* WaveBox.app */,
+				WG30000000000001 /* WaveBoxWidgetExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A500000000000004 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000001 /* WaveBoxApp.swift */,
+				A200000000000019 /* SceneDelegate.swift */,
+				A200000000000002 /* ContentView.swift */,
+				A500000000000005 /* Models */,
+				A500000000000006 /* Views */,
+				A500000000000007 /* Extensions */,
+				A500000000000009 /* Services */,
+				SH50000000000001 /* Shared */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A500000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000004 /* Station.swift */,
+				A200000000000005 /* AppState.swift */,
+				B25AA566C9A9CF09808E4F91 /* SoundSource.swift */,
+				REG20000000001 /* Region.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A500000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000009 /* OnboardingView.swift */,
+				A200000000000010 /* PlayerView.swift */,
+				SR2576110000000A /* SearchView.swift */,
+				A200000000000011 /* LandscapePlayerView.swift */,
+				A200000000000020 /* LeftSemicircleDialView.swift */,
+				A200000000000021 /* CircularCarouselView.swift */,
+				A500000000000008 /* Components */,
+				74818FC52AC6508F45CA652C /* SoundSourcePickerView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A500000000000007 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000003 /* Theme.swift */,
+				A200000000000016 /* HapticFeedback.swift */,
+				A200000000000017 /* DesignTokens.swift */,
+				953E6AF798A11F4D05078920 /* Logger+WaveBox.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		A500000000000008 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000006 /* ParticleBackground.swift */,
+				A200000000000007 /* WaveVisualizer.swift */,
+				A200000000000008 /* StationCard.swift */,
+				REG20000000002 /* RegionTabBar.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A500000000000009 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A200000000000014 /* AudioPlayerService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		SH50000000000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				SH20000000000001 /* SharedStation.swift */,
+				SH20000000000002 /* SharedUserDefaults.swift */,
+				SH20000000000003 /* WidgetDataManager.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		WG80000000000001 /* WaveBoxWidget */ = {
+			isa = PBXGroup;
+			children = (
+				WG2000000000000B /* WaveBoxWidget.entitlements */,
+				WG2000000000000A /* Info.plist */,
+				WG20000000000001 /* WaveBoxWidgetBundle.swift */,
+				WG20000000000002 /* NowPlayingWidget.swift */,
+				WG20000000000003 /* ControlConsoleWidget.swift */,
+				WG20000000000004 /* WidgetDesignTokens.swift */,
+				WG80000000000002 /* Intents */,
+			);
+			path = WaveBoxWidget;
+			sourceTree = "<group>";
+		};
+		WG80000000000002 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				WG20000000000005 /* PlayPauseIntent.swift */,
+				WG20000000000006 /* NextStationIntent.swift */,
+				WG20000000000007 /* PreviousStationIntent.swift */,
+				WG20000000000008 /* SelectStationIntent.swift */,
+				WG20000000000009 /* ToggleFavoriteIntent.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A600000000000001 /* WaveBox */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A800000000000001 /* Build configuration list for PBXNativeTarget "WaveBox" */;
+			buildPhases = (
+				A700000000000001 /* Sources */,
+				A400000000000001 /* Frameworks */,
+				A700000000000002 /* Resources */,
+				WG60000000000001 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				WG90000000000001 /* PBXTargetDependency */,
+			);
+			name = WaveBox;
+			packageProductDependencies = (
+				DAB3CDF82F0988AE00834F8A /* InterfaceOrientation */,
+			);
+			productName = WaveBox;
+			productReference = A300000000000001 /* WaveBox.app */;
+			productType = "com.apple.product-type.application";
+		};
+		WG50000000000001 /* WaveBoxWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = WGA0000000000001 /* Build configuration list for PBXNativeTarget "WaveBoxWidgetExtension" */;
+			buildPhases = (
+				WGB0000000000001 /* Sources */,
+				WG70000000000001 /* Frameworks */,
+				WGC0000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WaveBoxWidgetExtension;
+			productName = WaveBoxWidgetExtension;
+			productReference = WG30000000000001 /* WaveBoxWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A900000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					A600000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					WG50000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = A800000000000002 /* Build configuration list for PBXProject "WaveBox" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A500000000000001;
+			packageReferences = (
+				DAB3CDF72F0988AE00834F8A /* XCRemoteSwiftPackageReference "swiftui-interface-orientation" */,
+			);
+			productRefGroup = A500000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A600000000000001 /* WaveBox */,
+				WG50000000000001 /* WaveBoxWidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A700000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000000000013 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		WGC0000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A700000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000000000001 /* WaveBoxApp.swift in Sources */,
+				A100000000000019 /* SceneDelegate.swift in Sources */,
+				A100000000000002 /* ContentView.swift in Sources */,
+				A100000000000003 /* Theme.swift in Sources */,
+				A100000000000004 /* Station.swift in Sources */,
+				A100000000000005 /* AppState.swift in Sources */,
+				A100000000000006 /* ParticleBackground.swift in Sources */,
+				A100000000000007 /* WaveVisualizer.swift in Sources */,
+				A100000000000008 /* StationCard.swift in Sources */,
+				A100000000000009 /* OnboardingView.swift in Sources */,
+				A100000000000010 /* PlayerView.swift in Sources */,
+				SR1717090000000B /* SearchView.swift in Sources */,
+				A100000000000011 /* LandscapePlayerView.swift in Sources */,
+				A100000000000020 /* LeftSemicircleDialView.swift in Sources */,
+				A100000000000021 /* CircularCarouselView.swift in Sources */,
+				A100000000000014 /* AudioPlayerService.swift in Sources */,
+				A100000000000016 /* HapticFeedback.swift in Sources */,
+				A100000000000017 /* DesignTokens.swift in Sources */,
+				76F1509BE99BD88191A5392E /* SoundSource.swift in Sources */,
+				08F0E46B62B022C69D65A1E3 /* SoundSourcePickerView.swift in Sources */,
+				D97FAC6133770864E1097E3A /* Logger+WaveBox.swift in Sources */,
+				REG10000000001 /* Region.swift in Sources */,
+				REG10000000002 /* RegionTabBar.swift in Sources */,
+				SH10000000000001 /* SharedStation.swift in Sources */,
+				SH10000000000002 /* SharedUserDefaults.swift in Sources */,
+				SH10000000000003 /* WidgetDataManager.swift in Sources */,
+				IN10000000000001 /* PlayPauseIntent.swift in Sources */,
+				IN10000000000002 /* NextStationIntent.swift in Sources */,
+				IN10000000000003 /* PreviousStationIntent.swift in Sources */,
+				IN10000000000004 /* SelectStationIntent.swift in Sources */,
+				IN10000000000005 /* ToggleFavoriteIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		WGB0000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				WG10000000000001 /* WaveBoxWidgetBundle.swift in Sources */,
+				WG10000000000002 /* NowPlayingWidget.swift in Sources */,
+				WG10000000000003 /* ControlConsoleWidget.swift in Sources */,
+				WG10000000000004 /* WidgetDesignTokens.swift in Sources */,
+				WG10000000000005 /* PlayPauseIntent.swift in Sources */,
+				WG10000000000006 /* NextStationIntent.swift in Sources */,
+				WG10000000000007 /* PreviousStationIntent.swift in Sources */,
+				WG10000000000008 /* SelectStationIntent.swift in Sources */,
+				WG10000000000009 /* ToggleFavoriteIntent.swift in Sources */,
+				WG1000000000000A /* SharedStation.swift in Sources */,
+				WG1000000000000B /* SharedUserDefaults.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		WG90000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = WG50000000000001 /* WaveBoxWidgetExtension */;
+			targetProxy = WG40000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B100000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		B100000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B100000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WaveBox/WaveBox.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WaveBox/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.wavebox.radio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B100000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WaveBox/WaveBox.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WaveBox/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.wavebox.radio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		WGD0000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = WaveBoxWidget/WaveBoxWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WaveBoxWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.wavebox.radio.WaveBoxWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited) WIDGET_EXTENSION";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		WGD0000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = WaveBoxWidget/WaveBoxWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WaveBoxWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.wavebox.radio.WaveBoxWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = WIDGET_EXTENSION;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A800000000000001 /* Build configuration list for PBXNativeTarget "WaveBox" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B100000000000003 /* Debug */,
+				B100000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A800000000000002 /* Build configuration list for PBXProject "WaveBox" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B100000000000001 /* Debug */,
+				B100000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		WGA0000000000001 /* Build configuration list for PBXNativeTarget "WaveBoxWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				WGD0000000000001 /* Debug */,
+				WGD0000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DAB3CDF72F0988AE00834F8A /* XCRemoteSwiftPackageReference "swiftui-interface-orientation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/wvteijlingen/swiftui-interface-orientation";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DAB3CDF82F0988AE00834F8A /* InterfaceOrientation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DAB3CDF72F0988AE00834F8A /* XCRemoteSwiftPackageReference "swiftui-interface-orientation" */;
+			productName = InterfaceOrientation;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A900000000000001 /* Project object */;
+}

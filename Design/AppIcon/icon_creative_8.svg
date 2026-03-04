@@ -1,0 +1,22 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg8" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f0518"/>
+      <stop offset="100%" style="stop-color:#0a0a0f"/>
+    </linearGradient>
+    <linearGradient id="ac8" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c084fc"/>
+      <stop offset="100%" style="stop-color:#f472b6"/>
+    </linearGradient>
+    <filter id="g8">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg8)"/>
+  <!-- 无限符号 ∞ -->
+  <g filter="url(#g8)" transform="translate(512,512)">
+    <path d="M-220 0 C-220 -120 -100 -120 0 0 C100 120 220 120 220 0 C220 -120 100 -120 0 0 C-100 120 -220 120 -220 0"
+          fill="none" stroke="url(#ac8)" stroke-width="48" stroke-linecap="round"/>
+  </g>
+</svg>

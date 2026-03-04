@@ -1,0 +1,26 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a0a2e"/>
+      <stop offset="100%" style="stop-color:#12081c"/>
+    </linearGradient>
+    <linearGradient id="accentA" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#9333ea"/>
+      <stop offset="100%" style="stop-color:#ec4899"/>
+    </linearGradient>
+    <filter id="glowA">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#bgA)"/>
+
+  <!-- 优化A：更大的盒子，更粗的波形，更好的比例 -->
+  <g filter="url(#glowA)">
+    <rect x="232" y="232" width="560" height="560" rx="112" fill="none" stroke="url(#accentA)" stroke-width="24"/>
+    <rect x="352" y="392" width="48" height="240" rx="24" fill="url(#accentA)"/>
+    <rect x="488" y="312" width="48" height="400" rx="24" fill="url(#accentA)"/>
+    <rect x="624" y="392" width="48" height="240" rx="24" fill="url(#accentA)"/>
+  </g>
+</svg>

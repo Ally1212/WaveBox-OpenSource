@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveBox 声源选择弹窗 - 5种设计方案</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #D4D5D7 0%, #848789 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .designs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .design-section {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(132, 135, 137, 0.2);
+            border-radius: 32px;
+            overflow: hidden;
+        }
+
+        .design-header {
+            padding: 32px;
+            border-bottom: 1px solid rgba(132, 135, 137, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .design-number {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #848789 0%, #6B6D6F 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .design-title-area {
+            flex: 1;
+        }
+
+        .design-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #D4D5D7;
+            margin-bottom: 8px;
+        }
+
+        .design-subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .design-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 6px 14px;
+            background: rgba(132, 135, 137, 0.15);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #B8B9BB;
+        }
+
+        .tag.highlight {
+            background: rgba(212, 132, 90, 0.2);
+            color: #D4845A;
+        }
+
+        .design-content {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .design-preview {
+            flex: 0 0 390px;
+            height: 720px;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            border-right: 1px solid rgba(132, 135, 137, 0.15);
+        }
+
+        .phone-frame {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 350px;
+            height: 680px;
+            background: #000;
+            border-radius: 40px;
+            border: 4px solid #2c2c2e;
+            overflow: hidden;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 34px;
+            background: #000;
+            border-radius: 0 0 24px 24px;
+            z-index: 10;
+        }
+
+        .phone-content {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 30%, #0f0f0f 0%, #000 100%);
+            padding: 50px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .design-info {
+            flex: 1;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-section {
+            margin-bottom: 24px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #D4845A;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.7;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: rgba(132, 135, 137, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .rating-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .rating-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            width: 80px;
+        }
+
+        .rating-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .rating-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(132, 135, 137, 0.3);
+        }
+
+        .rating-dot.filled {
+            background: #D4845A;
+        }
+
+        /* ==================== 方案1: Nendo 折叠式 ==================== */
+        .preview-1 .background-blur {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+        }
+
+        .nendo-stack {
+            position: absolute;
+            bottom: 80px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .nendo-card {
+            background: rgba(132, 135, 137, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(184, 185, 187, 0.15);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .nendo-card:hover {
+            transform: translateX(4px);
+            background: rgba(132, 135, 137, 0.12);
+        }
+
+        .nendo-card.selected {
+            background: rgba(212, 132, 90, 0.18);
+            border-color: rgba(212, 132, 90, 0.55);
+        }
+
+        .nendo-card.locked {
+            opacity: 0.5;
+        }
+
+        .nendo-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .nendo-icon.live { background: linear-gradient(135deg, #34D399, #10B981); }
+        .nendo-icon.fm { background: linear-gradient(135deg, #848789, #B8B9BB); }
+        .nendo-icon.stream { background: linear-gradient(135deg, #60A5FA, #3B82F6); }
+        .nendo-icon.podcast { background: linear-gradient(135deg, #3A3A3C, #2C2C2E); }
+        .nendo-icon.local { background: linear-gradient(135deg, #3A3A3C, #2C2C2E); }
+
+        .nendo-text {
+            flex: 1;
+        }
+
+        .nendo-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .nendo-desc {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .nendo-indicator {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(184, 185, 187, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nendo-indicator.checked {
+            background: #34D399;
+            border-color: #34D399;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .coming-soon {
+            font-size: 9px;
+            padding: 3px 8px;
+            background: rgba(212, 132, 90, 0.15);
+            color: #D4845A;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        /* ==================== 方案2: Apple 原生菜单 ==================== */
+        .preview-2 .background-blur {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(15px);
+        }
+
+        .apple-sheet {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(40px);
+            border-radius: 20px;
+            border: 1.5px solid rgba(184, 185, 187, 0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .apple-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 0.5px solid rgba(184, 185, 187, 0.1);
+            position: relative;
+        }
+
+        .apple-header h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .apple-close {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(132, 135, 137, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #B8B9BB;
+            font-size: 14px;
+        }
+
+        .apple-options {
+            padding: 8px 0;
+        }
+
+        .apple-option {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            gap: 14px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .apple-option:hover {
+            background: rgba(132, 135, 137, 0.08);
+        }
+
+        .apple-option.selected {
+            background: rgba(212, 132, 90, 0.12);
+        }
+
+        .apple-option.selected::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #D4845A;
+        }
+
+        .apple-option-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .apple-option-text {
+            flex: 1;
+        }
+
+        .apple-option-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .apple-option-desc {
+            font-size: 12px;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .apple-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #D4845A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        /* ==================== 方案3: 3D 卡片轮播 ==================== */
+        .preview-3 .background-blur {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+        }
+
+        .coverflow-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 360px;
+            perspective: 1000px;
+        }
+
+        .coverflow-card {
+            position: absolute;
+            width: 200px;
+            height: 280px;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 2px solid rgba(184, 185, 187, 0.25);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 16px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .coverflow-card.center {
+            left: 50%;
+            transform: translateX(-50%) rotateY(0deg);
+            z-index: 5;
+            border-color: rgba(212, 132, 90, 0.7);
+            box-shadow: 0 20px 60px rgba(212, 132, 90, 0.2);
+        }
+
+        .coverflow-card.left {
+            left: 10%;
+            transform: translateX(-50%) rotateY(45deg) scale(0.8);
+            z-index: 3;
+            opacity: 0.7;
+        }
+
+        .coverflow-card.right {
+            left: 90%;
+            transform: translateX(-50%) rotateY(-45deg) scale(0.8);
+            z-index: 3;
+            opacity: 0.7;
+        }
+
+        .coverflow-card.far-left {
+            left: -5%;
+            transform: translateX(-50%) rotateY(60deg) scale(0.6);
+            z-index: 1;
+            opacity: 0.4;
+        }
+
+        .coverflow-card.far-right {
+            left: 105%;
+            transform: translateX(-50%) rotateY(-60deg) scale(0.6);
+            z-index: 1;
+            opacity: 0.4;
+        }
+
+        .coverflow-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .coverflow-divider {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(184, 185, 187, 0.3), transparent);
+            margin-bottom: 16px;
+        }
+
+        .coverflow-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .coverflow-desc {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .coverflow-status {
+            font-size: 11px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: rgba(212, 132, 90, 0.2);
+            color: #D4845A;
+        }
+
+        .coverflow-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .coverflow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(184, 185, 187, 0.3);
+        }
+
+        .coverflow-dot.active {
+            background: #D4845A;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* ==================== 方案4: 抽屉式滑出 ==================== */
+        .preview-4 .source-icon {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #9A9B9D, #D4D5D7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+
+        .drawer-container {
+            position: absolute;
+            top: 118px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            background: rgba(132, 135, 137, 0.08);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(184, 185, 187, 0.15);
+            border-radius: 24px 24px 20px 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .drawer-handle {
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(184, 185, 187, 0.1);
+            background: linear-gradient(180deg, rgba(132, 135, 137, 0.1) 0%, transparent 100%);
+        }
+
+        .drawer-handle-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #34D399, #10B981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .drawer-handle-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .drawer-handle-line {
+            width: 28px;
+            height: 2px;
+            background: rgba(184, 185, 187, 0.3);
+            border-radius: 1px;
+        }
+
+        .drawer-options {
+            padding: 8px 0;
+        }
+
+        .drawer-option {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .drawer-option:hover {
+            background: rgba(132, 135, 137, 0.06);
+        }
+
+        .drawer-option.selected {
+            background: rgba(212, 132, 90, 0.15);
+        }
+
+        .drawer-color-bar {
+            width: 4px;
+            height: 36px;
+            border-radius: 2px;
+        }
+
+        .drawer-option.selected .drawer-color-bar {
+            width: 6px;
+        }
+
+        .drawer-option-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .drawer-option-text {
+            flex: 1;
+        }
+
+        .drawer-option-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .drawer-option-desc {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ==================== 方案5: 气泡菜单 ==================== */
+        .preview-5 .center-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #848789, #B8B9BB);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow:
+                0 0 0 4px rgba(212, 132, 90, 0.6),
+                0 0 40px rgba(212, 132, 90, 0.3);
+            z-index: 10;
+        }
+
+        .bubble-connection {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 2px;
+            background: transparent;
+            border-left: 2px dashed rgba(184, 185, 187, 0.3);
+            transform-origin: top center;
+        }
+
+        .bubble-connection.active {
+            border-left-color: rgba(212, 132, 90, 0.6);
+        }
+
+        .bubble-card {
+            position: absolute;
+            width: 90px;
+            height: 75px;
+            background: rgba(132, 135, 137, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(184, 185, 187, 0.25);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .bubble-card::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: inherit;
+            border: inherit;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+        }
+
+        .bubble-card:hover {
+            transform: scale(1.08) translateY(-4px);
+        }
+
+        .bubble-card.selected {
+            background: rgba(212, 132, 90, 0.2);
+            border-color: rgba(212, 132, 90, 0.8);
+            transform: scale(1.1);
+        }
+
+        .bubble-card.pos-1 { top: 15%; left: 50%; transform: translateX(-50%); }
+        .bubble-card.pos-1::after { bottom: -6px; left: 50%; transform: translateX(-50%) rotate(45deg); }
+
+        .bubble-card.pos-2 { top: 28%; right: 12%; }
+        .bubble-card.pos-2::after { bottom: -6px; left: 15px; transform: rotate(45deg); }
+
+        .bubble-card.pos-3 { bottom: 28%; right: 12%; }
+        .bubble-card.pos-3::after { top: -6px; left: 15px; transform: rotate(-135deg); }
+
+        .bubble-card.pos-4 { bottom: 28%; left: 12%; }
+        .bubble-card.pos-4::after { top: -6px; right: 15px; transform: rotate(-135deg); }
+
+        .bubble-card.pos-5 { top: 28%; left: 12%; }
+        .bubble-card.pos-5::after { bottom: -6px; right: 15px; transform: rotate(45deg); }
+
+        .bubble-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .bubble-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+        }
+
+        .bubble-status {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(184, 185, 187, 0.3);
+        }
+
+        .bubble-card.selected .bubble-status {
+            background: #D4845A;
+        }
+
+        /* ==================== 响应式 ==================== */
+        @media (max-width: 900px) {
+            .design-content {
+                flex-direction: column;
+            }
+
+            .design-preview {
+                flex: 0 0 auto;
+                height: 500px;
+                border-right: none;
+                border-bottom: 1px solid rgba(132, 135, 137, 0.15);
+            }
+
+            .phone-frame {
+                width: 280px;
+                height: 460px;
+            }
+        }
+
+        /* 底部推荐 */
+        .recommendation {
+            max-width: 1200px;
+            margin: 60px auto 0;
+            padding: 40px;
+            background: rgba(212, 132, 90, 0.08);
+            border: 1px solid rgba(212, 132, 90, 0.2);
+            border-radius: 24px;
+        }
+
+        .recommendation h2 {
+            font-size: 24px;
+            color: #D4845A;
+            margin-bottom: 24px;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .recommendation-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(212, 132, 90, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .recommendation-text h4 {
+            font-size: 16px;
+            color: #D4D5D7;
+            margin-bottom: 6px;
+        }
+
+        .recommendation-text p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>声源选择弹窗设计</h1>
+        <p>5种不同风格的卡片堆叠弹窗方案<br>点击电台图标后触发，融合钛金属 Apple Watch Ultra 设计语言</p>
+    </header>
+
+    <div class="designs-container">
+
+        <!-- 方案1: Nendo 折叠式 -->
+        <section class="design-section">
+            <div class="design-header">
+                <div class="design-number">1</div>
+                <div class="design-title-area">
+                    <h2 class="design-title">Nendo 经典折叠</h2>
+                    <div class="design-subtitle">佐藤大 · Oki Sato · 隐藏设计美学</div>
+                </div>
+                <div class="design-tags">
+                    <span class="tag">底部展开</span>
+                    <span class="tag">堆叠卡片</span>
+                    <span class="tag highlight">当前实现</span>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="design-preview preview-1">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content">
+                            <div class="background-blur"></div>
+                            <div class="nendo-stack">
+                                <div class="nendo-card selected">
+                                    <div class="nendo-icon live">📻</div>
+                                    <div class="nendo-text">
+                                        <div class="nendo-name">直播电台</div>
+                                        <div class="nendo-desc">实时收听全国各地电台</div>
+                                    </div>
+                                    <div class="nendo-indicator checked">✓</div>
+                                </div>
+                                <div class="nendo-card">
+                                    <div class="nendo-icon fm">📡</div>
+                                    <div class="nendo-text">
+                                        <div class="nendo-name">FM 广播</div>
+                                        <div class="nendo-desc">传统调频广播接收</div>
+                                    </div>
+                                    <div class="nendo-indicator"></div>
+                                </div>
+                                <div class="nendo-card">
+                                    <div class="nendo-icon stream">🌐</div>
+                                    <div class="nendo-text">
+                                        <div class="nendo-name">网络流媒体</div>
+                                        <div class="nendo-desc">全球网络电台和音乐流</div>
+                                    </div>
+                                    <div class="nendo-indicator"></div>
+                                </div>
+                                <div class="nendo-card locked">
+                                    <div class="nendo-icon podcast">🎙️</div>
+                                    <div class="nendo-text">
+                                        <div class="nendo-name">播客 <span class="coming-soon">即将推出</span></div>
+                                        <div class="nendo-desc">精选播客节目</div>
+                                    </div>
+                                    <div class="nendo-indicator">🔒</div>
+                                </div>
+                                <div class="nendo-card locked">
+                                    <div class="nendo-icon local">📁</div>
+                                    <div class="nendo-text">
+                                        <div class="nendo-name">本地文件 <span class="coming-soon">即将推出</span></div>
+                                        <div class="nendo-desc">设备中的音频文件</div>
+                                    </div>
+                                    <div class="nendo-indicator">🔒</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="design-info">
+                    <div class="info-section">
+                        <div class="info-label">设计理念</div>
+                        <div class="info-text">卡片如同一叠精心整理的唱片从底部堆叠展开。佐藤大的"隐藏设计"哲学 - 功能隐藏在简洁外表下，交互时才展现全貌。</div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">动画效果</div>
+                        <div class="feature-list">
+                            <div class="feature-item"><span class="feature-icon">📤</span> 从底部堆叠状态展开</div>
+                            <div class="feature-item"><span class="feature-icon">🔄</span> Spring 弹簧动画</div>
+                            <div class="feature-item"><span class="feature-icon">✨</span> 选中时左移高亮</div>
+                            <div class="feature-item"><span class="feature-icon">📱</span> 触觉反馈配合</div>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">评分</div>
+                        <div class="rating-bar">
+                            <span class="rating-label">易用性</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">视觉冲击</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">创新程度</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 方案2: Apple 原生菜单 -->
+        <section class="design-section">
+            <div class="design-header">
+                <div class="design-number">2</div>
+                <div class="design-title-area">
+                    <h2 class="design-title">Apple 原生精致菜单</h2>
+                    <div class="design-subtitle">iOS Human Interface · 系统级体验</div>
+                </div>
+                <div class="design-tags">
+                    <span class="tag">居中浮动</span>
+                    <span class="tag">系统风格</span>
+                    <span class="tag highlight">推荐</span>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="design-preview preview-2">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content">
+                            <div class="background-blur"></div>
+                            <div class="apple-sheet">
+                                <div class="apple-header">
+                                    <h3>选择声音源</h3>
+                                    <div class="apple-close">✕</div>
+                                </div>
+                                <div class="apple-options">
+                                    <div class="apple-option selected">
+                                        <div class="apple-option-icon" style="background: linear-gradient(135deg, #34D399, #10B981);">📻</div>
+                                        <div class="apple-option-text">
+                                            <div class="apple-option-name">直播电台</div>
+                                            <div class="apple-option-desc">实时收听全国各地电台</div>
+                                        </div>
+                                        <div class="apple-check">✓</div>
+                                    </div>
+                                    <div class="apple-option">
+                                        <div class="apple-option-icon" style="background: linear-gradient(135deg, #848789, #B8B9BB);">📡</div>
+                                        <div class="apple-option-text">
+                                            <div class="apple-option-name">FM 广播</div>
+                                            <div class="apple-option-desc">传统调频广播接收</div>
+                                        </div>
+                                    </div>
+                                    <div class="apple-option">
+                                        <div class="apple-option-icon" style="background: linear-gradient(135deg, #60A5FA, #3B82F6);">🌐</div>
+                                        <div class="apple-option-text">
+                                            <div class="apple-option-name">网络流媒体</div>
+                                            <div class="apple-option-desc">全球网络电台和音乐流</div>
+                                        </div>
+                                    </div>
+                                    <div class="apple-option" style="opacity: 0.4;">
+                                        <div class="apple-option-icon" style="background: linear-gradient(135deg, #3A3A3C, #2C2C2E);">🎙️</div>
+                                        <div class="apple-option-text">
+                                            <div class="apple-option-name">播客 <span class="coming-soon">即将推出</span></div>
+                                            <div class="apple-option-desc">精选播客节目</div>
+                                        </div>
+                                    </div>
+                                    <div class="apple-option" style="opacity: 0.4;">
+                                        <div class="apple-option-icon" style="background: linear-gradient(135deg, #3A3A3C, #2C2C2E);">📁</div>
+                                        <div class="apple-option-text">
+                                            <div class="apple-option-name">本地文件 <span class="coming-soon">即将推出</span></div>
+                                            <div class="apple-option-desc">设备中的音频文件</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="design-info">
+                    <div class="info-section">
+                        <div class="info-label">设计理念</div>
+                        <div class="info-text">遵循 iOS Human Interface Guidelines，采用熟悉的 Action Sheet 布局但更加精致。用户无需学习即可操作，符合 Apple 生态的一致性体验。</div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">动画效果</div>
+                        <div class="feature-list">
+                            <div class="feature-item"><span class="feature-icon">🎯</span> 从图标位置缩放展开</div>
+                            <div class="feature-item"><span class="feature-icon">🌫️</span> 背景毛玻璃模糊</div>
+                            <div class="feature-item"><span class="feature-icon">✨</span> 选中行左侧橙色指示条</div>
+                            <div class="feature-item"><span class="feature-icon">🎨</span> 深度材质层叠效果</div>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">评分</div>
+                        <div class="rating-bar">
+                            <span class="rating-label">易用性</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">视觉冲击</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">创新程度</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 方案3: 3D 卡片轮播 -->
+        <section class="design-section">
+            <div class="design-header">
+                <div class="design-number">3</div>
+                <div class="design-title-area">
+                    <h2 class="design-title">3D 卡片轮播</h2>
+                    <div class="design-subtitle">Cover Flow · iTunes 经典交互</div>
+                </div>
+                <div class="design-tags">
+                    <span class="tag">3D 透视</span>
+                    <span class="tag">滑动切换</span>
+                    <span class="tag highlight">视觉震撼</span>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="design-preview preview-3">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content">
+                            <div class="background-blur"></div>
+                            <div class="coverflow-container">
+                                <div class="coverflow-card far-left">
+                                    <div class="coverflow-icon" style="background: linear-gradient(135deg, #F472B6, #EC4899);">🎙️</div>
+                                    <div class="coverflow-divider"></div>
+                                    <div class="coverflow-name">播客</div>
+                                </div>
+                                <div class="coverflow-card left">
+                                    <div class="coverflow-icon" style="background: linear-gradient(135deg, #848789, #B8B9BB);">📡</div>
+                                    <div class="coverflow-divider"></div>
+                                    <div class="coverflow-name">FM 广播</div>
+                                    <div class="coverflow-desc">传统调频广播接收</div>
+                                </div>
+                                <div class="coverflow-card center">
+                                    <div class="coverflow-icon" style="background: linear-gradient(135deg, #34D399, #10B981);">📻</div>
+                                    <div class="coverflow-divider"></div>
+                                    <div class="coverflow-name">直播电台</div>
+                                    <div class="coverflow-desc">实时收听全国各地电台</div>
+                                    <div class="coverflow-status">当前播放</div>
+                                </div>
+                                <div class="coverflow-card right">
+                                    <div class="coverflow-icon" style="background: linear-gradient(135deg, #60A5FA, #3B82F6);">🌐</div>
+                                    <div class="coverflow-divider"></div>
+                                    <div class="coverflow-name">网络流媒体</div>
+                                    <div class="coverflow-desc">全球网络电台和音乐流</div>
+                                </div>
+                                <div class="coverflow-card far-right">
+                                    <div class="coverflow-icon" style="background: linear-gradient(135deg, #FBBF24, #F59E0B);">📁</div>
+                                    <div class="coverflow-divider"></div>
+                                    <div class="coverflow-name">本地文件</div>
+                                </div>
+                            </div>
+                            <div class="coverflow-nav">
+                                <span class="coverflow-dot"></span>
+                                <span class="coverflow-dot"></span>
+                                <span class="coverflow-dot active"></span>
+                                <span class="coverflow-dot"></span>
+                                <span class="coverflow-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="design-info">
+                    <div class="info-section">
+                        <div class="info-label">设计理念</div>
+                        <div class="info-text">致敬 iTunes Cover Flow 的经典 3D 轮播效果。卡片在 3D 空间中倾斜透视，中心卡片最大最清晰，滑动切换时有强烈的空间感和层次感。</div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">动画效果</div>
+                        <div class="feature-list">
+                            <div class="feature-item"><span class="feature-icon">🎆</span> 卡片爆炸式飞出展开</div>
+                            <div class="feature-item"><span class="feature-icon">🔄</span> 3D Y轴旋转透视</div>
+                            <div class="feature-item"><span class="feature-icon">👆</span> 左右滑动切换</div>
+                            <div class="feature-item"><span class="feature-icon">✨</span> 选中时发光边框</div>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">评分</div>
+                        <div class="rating-bar">
+                            <span class="rating-label">易用性</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">视觉冲击</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">创新程度</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 方案4: 抽屉式滑出 -->
+        <section class="design-section">
+            <div class="design-header">
+                <div class="design-number">4</div>
+                <div class="design-title-area">
+                    <h2 class="design-title">抽屉式滑出</h2>
+                    <div class="design-subtitle">深泽直人 · Naoto Fukasawa · 无意识设计</div>
+                </div>
+                <div class="design-tags">
+                    <span class="tag">垂直展开</span>
+                    <span class="tag">物理连贯</span>
+                    <span class="tag">自然交互</span>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="design-preview preview-4">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content">
+                            <div class="drawer-container">
+                                <div class="drawer-handle">
+                                    <div class="drawer-handle-icon">📻</div>
+                                    <div class="drawer-handle-lines">
+                                        <div class="drawer-handle-line"></div>
+                                        <div class="drawer-handle-line"></div>
+                                        <div class="drawer-handle-line"></div>
+                                    </div>
+                                </div>
+                                <div class="drawer-options">
+                                    <div class="drawer-option selected">
+                                        <div class="drawer-color-bar" style="background: linear-gradient(180deg, #34D399, #10B981);"></div>
+                                        <div class="drawer-option-icon" style="background: linear-gradient(135deg, #34D399, #10B981);">📻</div>
+                                        <div class="drawer-option-text">
+                                            <div class="drawer-option-name">直播电台</div>
+                                            <div class="drawer-option-desc">实时收听全国各地电台</div>
+                                        </div>
+                                        <span style="color: #34D399;">✓</span>
+                                    </div>
+                                    <div class="drawer-option">
+                                        <div class="drawer-color-bar" style="background: linear-gradient(180deg, #848789, #B8B9BB);"></div>
+                                        <div class="drawer-option-icon" style="background: linear-gradient(135deg, #848789, #B8B9BB);">📡</div>
+                                        <div class="drawer-option-text">
+                                            <div class="drawer-option-name">FM 广播</div>
+                                            <div class="drawer-option-desc">传统调频广播接收</div>
+                                        </div>
+                                    </div>
+                                    <div class="drawer-option">
+                                        <div class="drawer-color-bar" style="background: linear-gradient(180deg, #60A5FA, #3B82F6);"></div>
+                                        <div class="drawer-option-icon" style="background: linear-gradient(135deg, #60A5FA, #3B82F6);">🌐</div>
+                                        <div class="drawer-option-text">
+                                            <div class="drawer-option-name">网络流媒体</div>
+                                            <div class="drawer-option-desc">全球网络电台和音乐流</div>
+                                        </div>
+                                    </div>
+                                    <div class="drawer-option" style="opacity: 0.4;">
+                                        <div class="drawer-color-bar" style="background: #3A3A3C;"></div>
+                                        <div class="drawer-option-icon" style="background: #2C2C2E;">🎙️</div>
+                                        <div class="drawer-option-text">
+                                            <div class="drawer-option-name">播客</div>
+                                            <div class="drawer-option-desc">即将推出</div>
+                                        </div>
+                                        <span>🔒</span>
+                                    </div>
+                                    <div class="drawer-option" style="opacity: 0.4;">
+                                        <div class="drawer-color-bar" style="background: #3A3A3C;"></div>
+                                        <div class="drawer-option-icon" style="background: #2C2C2E;">📁</div>
+                                        <div class="drawer-option-text">
+                                            <div class="drawer-option-name">本地文件</div>
+                                            <div class="drawer-option-desc">即将推出</div>
+                                        </div>
+                                        <span>🔒</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="design-info">
+                    <div class="info-section">
+                        <div class="info-label">设计理念</div>
+                        <div class="info-text">卡片从图标位置像抽屉一样垂直滑出，保持物理连贯性。深泽直人的"无意识设计" - 交互符合用户本能预期，像打开真实的抽屉一样自然。</div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">动画效果</div>
+                        <div class="feature-list">
+                            <div class="feature-item"><span class="feature-icon">📤</span> 从图标位置垂直展开</div>
+                            <div class="feature-item"><span class="feature-icon">🎯</span> 选项逐层滑入</div>
+                            <div class="feature-item"><span class="feature-icon">👆</span> 可拖拽关闭</div>
+                            <div class="feature-item"><span class="feature-icon">🎨</span> 左侧彩色指示条</div>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">评分</div>
+                        <div class="rating-bar">
+                            <span class="rating-label">易用性</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">视觉冲击</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">创新程度</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 方案5: 气泡菜单 -->
+        <section class="design-section">
+            <div class="design-header">
+                <div class="design-number">5</div>
+                <div class="design-title-area">
+                    <h2 class="design-title">气泡菜单</h2>
+                    <div class="design-subtitle">Radial Menu · 精密仪表美学</div>
+                </div>
+                <div class="design-tags">
+                    <span class="tag">辐射布局</span>
+                    <span class="tag">旋转交互</span>
+                    <span class="tag highlight">最具创意</span>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="design-preview preview-5">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content">
+                            <div class="center-hub">📻</div>
+
+                            <div class="bubble-card pos-1 selected">
+                                <div class="bubble-icon" style="background: linear-gradient(135deg, #34D399, #10B981);">📻</div>
+                                <div class="bubble-name">直播电台</div>
+                                <div class="bubble-status"></div>
+                            </div>
+
+                            <div class="bubble-card pos-2">
+                                <div class="bubble-icon" style="background: linear-gradient(135deg, #848789, #B8B9BB);">📡</div>
+                                <div class="bubble-name">FM 广播</div>
+                                <div class="bubble-status"></div>
+                            </div>
+
+                            <div class="bubble-card pos-3">
+                                <div class="bubble-icon" style="background: linear-gradient(135deg, #60A5FA, #3B82F6);">🌐</div>
+                                <div class="bubble-name">网络流媒体</div>
+                                <div class="bubble-status"></div>
+                            </div>
+
+                            <div class="bubble-card pos-4" style="opacity: 0.5;">
+                                <div class="bubble-icon" style="background: #2C2C2E;">🎙️</div>
+                                <div class="bubble-name">播客</div>
+                                <div class="bubble-status"></div>
+                            </div>
+
+                            <div class="bubble-card pos-5" style="opacity: 0.5;">
+                                <div class="bubble-icon" style="background: #2C2C2E;">📁</div>
+                                <div class="bubble-name">本地文件</div>
+                                <div class="bubble-status"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="design-info">
+                    <div class="info-section">
+                        <div class="info-label">设计理念</div>
+                        <div class="info-text">从图标位置向四周辐射展开的圆形菜单，灵感来自 Apple Watch Ultra 的精密仪表盘。支持旋转手势选择，如同调节精密仪器的旋钮。</div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">动画效果</div>
+                        <div class="feature-list">
+                            <div class="feature-item"><span class="feature-icon">💫</span> 爆炸式辐射展开</div>
+                            <div class="feature-item"><span class="feature-icon">🔄</span> 支持旋转手势选择</div>
+                            <div class="feature-item"><span class="feature-icon">📍</span> 连接线动态绘制</div>
+                            <div class="feature-item"><span class="feature-icon">✨</span> 选中时气泡放大发光</div>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">评分</div>
+                        <div class="rating-bar">
+                            <span class="rating-label">易用性</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">视觉冲击</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot"></span>
+                            </div>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">创新程度</span>
+                            <div class="rating-dots">
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                                <span class="rating-dot filled"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 推荐 -->
+    <div class="recommendation">
+        <h2>设计推荐</h2>
+        <div class="recommendation-grid">
+            <div class="recommendation-item">
+                <div class="recommendation-icon">🏆</div>
+                <div class="recommendation-text">
+                    <h4>日常使用首选：方案 2</h4>
+                    <p>Apple 原生风格最符合 iOS 用户的操作直觉，学习成本为零，与系统风格高度一致。</p>
+                </div>
+            </div>
+            <div class="recommendation-item">
+                <div class="recommendation-icon">✨</div>
+                <div class="recommendation-text">
+                    <h4>品牌差异化：方案 3 或 5</h4>
+                    <p>3D 轮播或气泡菜单能给用户带来 "Wow" 效果，适合产品演示和品牌建设。</p>
+                </div>
+            </div>
+            <div class="recommendation-item">
+                <div class="recommendation-icon">🎯</div>
+                <div class="recommendation-text">
+                    <h4>平衡之选：方案 1 或 4</h4>
+                    <p>Nendo 折叠和抽屉滑出兼具创新性和易用性，是设计美感与实用性的最佳平衡。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

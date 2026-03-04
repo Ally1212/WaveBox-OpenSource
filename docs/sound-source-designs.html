@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveBox 声音源选择 - 5种设计方案</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(180deg, #0a0a0a 0%, #141414 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #D4D5D7 0%, #848789 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .designs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .design-card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(132, 135, 137, 0.2);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .design-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(132, 135, 137, 0.5);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .design-preview {
+            aspect-ratio: 9/16;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .design-info {
+            padding: 24px;
+        }
+
+        .design-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: #D4845A;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .design-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #D4D5D7;
+            margin-bottom: 8px;
+        }
+
+        .design-subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 16px;
+        }
+
+        .design-desc {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .design-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .feature-tag {
+            padding: 6px 12px;
+            background: rgba(132, 135, 137, 0.15);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #B8B9BB;
+        }
+
+        /* ==================== 方案1: 深泽直人 - 无意识转盘 ==================== */
+        .design-1 .design-preview {
+            background: radial-gradient(circle at 50% 60%, #0f0f0f 0%, #000 100%);
+        }
+
+        .fukasawa-dial {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .dial-outer {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(255,255,255,0.05),
+                0 10px 40px rgba(0,0,0,0.5),
+                0 0 0 1px rgba(132, 135, 137, 0.1);
+            position: relative;
+        }
+
+        .dial-groove {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: conic-gradient(from 180deg,
+                rgba(132, 135, 137, 0.1) 0deg,
+                rgba(132, 135, 137, 0.3) 90deg,
+                rgba(132, 135, 137, 0.1) 180deg,
+                rgba(132, 135, 137, 0.05) 270deg,
+                rgba(132, 135, 137, 0.1) 360deg
+            );
+            animation: dial-rotate 20s linear infinite;
+        }
+
+        @keyframes dial-rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .dial-center {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1c1c1c 0%, #0c0c0c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .dial-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+            opacity: 0.9;
+        }
+
+        .dial-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+        }
+
+        .dial-notches {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .notch {
+            position: absolute;
+            width: 2px;
+            height: 12px;
+            background: rgba(132, 135, 137, 0.4);
+            left: 50%;
+            transform-origin: center 140px;
+            border-radius: 1px;
+        }
+
+        .notch.active {
+            background: #D4845A;
+            height: 16px;
+            box-shadow: 0 0 10px rgba(212, 132, 90, 0.5);
+        }
+
+        .source-labels {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .source-label {
+            position: absolute;
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+        }
+
+        .source-label.active {
+            color: #D4D5D7;
+            font-weight: 600;
+        }
+
+        .fukasawa-indicator {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 20px;
+            background: linear-gradient(180deg, #D4845A 0%, transparent 100%);
+            border-radius: 2px;
+        }
+
+        .fukasawa-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 2px;
+        }
+
+        /* ==================== 方案2: 原研哉 - 留白呼吸 ==================== */
+        .design-2 .design-preview {
+            background: #fafafa;
+        }
+
+        .hara-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .hara-title {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: #999;
+            margin-bottom: 60px;
+            font-weight: 300;
+        }
+
+        .hara-sources {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .hara-source {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hara-source:hover {
+            gap: 32px;
+        }
+
+        .hara-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hara-source:hover .hara-dot {
+            background: #333;
+            transform: scale(1.5);
+        }
+
+        .hara-source.active .hara-dot {
+            background: #000;
+            width: 12px;
+            height: 12px;
+            box-shadow: 0 0 0 4px rgba(0,0,0,0.1);
+        }
+
+        .hara-name {
+            font-size: 14px;
+            color: #999;
+            font-weight: 300;
+            letter-spacing: 2px;
+            transition: all 0.6s;
+        }
+
+        .hara-source:hover .hara-name {
+            color: #333;
+        }
+
+        .hara-source.active .hara-name {
+            color: #000;
+            font-weight: 500;
+        }
+
+        .hara-line {
+            width: 1px;
+            height: 30px;
+            background: linear-gradient(180deg, transparent 0%, #ddd 50%, transparent 100%);
+        }
+
+        .hara-footer {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hara-footer-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+
+        .hara-footer-dot.active {
+            background: #000;
+        }
+
+        /* ==================== 方案3: Nendo/佐藤大 - 折叠卡片 ==================== */
+        .design-3 .design-preview {
+            background: linear-gradient(180deg, #0c0c0c 0%, #000 100%);
+        }
+
+        .nendo-stack {
+            position: absolute;
+            width: 260px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .nendo-card {
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(145deg, #1a1a1a 0%, #0f0f0f 100%);
+            border-radius: 16px;
+            margin-bottom: -50px;
+            padding: 16px 20px;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 1px solid rgba(132, 135, 137, 0.1);
+        }
+
+        .nendo-card:nth-child(1) { z-index: 5; transform: translateY(0); }
+        .nendo-card:nth-child(2) { z-index: 4; transform: translateY(0) scale(0.96); opacity: 0.8; }
+        .nendo-card:nth-child(3) { z-index: 3; transform: translateY(0) scale(0.92); opacity: 0.6; }
+        .nendo-card:nth-child(4) { z-index: 2; transform: translateY(0) scale(0.88); opacity: 0.4; }
+        .nendo-card:nth-child(5) { z-index: 1; transform: translateY(0) scale(0.84); opacity: 0.2; }
+
+        .nendo-stack:hover .nendo-card:nth-child(1) { transform: translateY(-80px); }
+        .nendo-stack:hover .nendo-card:nth-child(2) { transform: translateY(-40px) scale(0.98); opacity: 0.9; }
+        .nendo-stack:hover .nendo-card:nth-child(3) { transform: translateY(0) scale(0.96); opacity: 0.8; }
+        .nendo-stack:hover .nendo-card:nth-child(4) { transform: translateY(40px) scale(0.94); opacity: 0.7; }
+        .nendo-stack:hover .nendo-card:nth-child(5) { transform: translateY(80px) scale(0.92); opacity: 0.6; }
+
+        .nendo-card-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nendo-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(132, 135, 137, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .nendo-text {
+            flex: 1;
+        }
+
+        .nendo-name {
+            font-size: 14px;
+            color: #D4D5D7;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .nendo-desc {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .nendo-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(132, 135, 137, 0.3);
+        }
+
+        .nendo-card:first-child .nendo-indicator {
+            background: #34D399;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+        }
+
+        .nendo-hint {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nendo-hint::before,
+        .nendo-hint::after {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* ==================== 方案4: 三宅一生 - 波纹褶皱 ==================== */
+        .design-4 .design-preview {
+            background: radial-gradient(circle at 50% 50%, #0f0f0f 0%, #000 100%);
+            overflow: hidden;
+        }
+
+        .issey-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .issey-ripple {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(132, 135, 137, 0.1);
+            animation: ripple-expand 4s ease-out infinite;
+        }
+
+        .issey-ripple:nth-child(1) { width: 100px; height: 100px; animation-delay: 0s; }
+        .issey-ripple:nth-child(2) { width: 160px; height: 160px; animation-delay: 0.5s; }
+        .issey-ripple:nth-child(3) { width: 220px; height: 220px; animation-delay: 1s; }
+        .issey-ripple:nth-child(4) { width: 280px; height: 280px; animation-delay: 1.5s; }
+        .issey-ripple:nth-child(5) { width: 340px; height: 340px; animation-delay: 2s; }
+
+        @keyframes ripple-expand {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .issey-sources {
+            position: relative;
+            z-index: 10;
+        }
+
+        .issey-center {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1c1c1c 0%, #0a0a0a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                0 0 0 2px rgba(132, 135, 137, 0.2),
+                0 10px 40px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: all 0.4s;
+        }
+
+        .issey-center:hover {
+            transform: scale(1.1);
+            box-shadow:
+                0 0 0 3px rgba(212, 132, 90, 0.3),
+                0 15px 50px rgba(0,0,0,0.6);
+        }
+
+        .issey-icon {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .issey-label {
+            font-size: 9px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+        }
+
+        .issey-orbits {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .issey-orbit-item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1a1a1a 0%, #0c0c0c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .issey-orbit-item:hover {
+            transform: scale(1.2);
+            background: linear-gradient(145deg, #252525 0%, #151515 100%);
+        }
+
+        .issey-orbit-item:nth-child(1) { top: -25px; left: 50%; transform: translateX(-50%); }
+        .issey-orbit-item:nth-child(2) { top: 50%; right: -25px; transform: translateY(-50%); }
+        .issey-orbit-item:nth-child(3) { bottom: -25px; left: 50%; transform: translateX(-50%); }
+        .issey-orbit-item:nth-child(4) { top: 50%; left: -25px; transform: translateY(-50%); }
+
+        .issey-connection {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .issey-connection line {
+            stroke: rgba(132, 135, 137, 0.15);
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+        }
+
+        /* ==================== 方案5: 迪特·拉姆斯 - 功能网格 ==================== */
+        .design-5 .design-preview {
+            background: #f5f5f5;
+        }
+
+        .rams-container {
+            width: 100%;
+            height: 100%;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rams-header {
+            margin-bottom: 24px;
+        }
+
+        .rams-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #000;
+            letter-spacing: 3px;
+            margin-bottom: 4px;
+        }
+
+        .rams-subtitle {
+            font-size: 9px;
+            color: #999;
+            letter-spacing: 1px;
+        }
+
+        .rams-divider {
+            width: 40px;
+            height: 2px;
+            background: #000;
+            margin: 16px 0;
+        }
+
+        .rams-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            flex: 1;
+        }
+
+        .rams-item {
+            background: #fff;
+            border-radius: 4px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rams-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #000;
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .rams-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .rams-item.active {
+            border-color: #000;
+        }
+
+        .rams-item.active::before {
+            transform: scaleY(1);
+            background: #D4845A;
+        }
+
+        .rams-item-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .rams-item-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 4px;
+        }
+
+        .rams-item-desc {
+            font-size: 9px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .rams-item-number {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 8px;
+            color: #ccc;
+            font-weight: 600;
+        }
+
+        .rams-footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rams-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rams-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #34D399;
+        }
+
+        .rams-status-text {
+            font-size: 9px;
+            color: #666;
+            letter-spacing: 1px;
+        }
+
+        .rams-confirm {
+            padding: 8px 16px;
+            background: #000;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rams-confirm:hover {
+            background: #333;
+        }
+
+        /* ==================== 页脚 ==================== */
+        .footer {
+            text-align: center;
+            margin-top: 80px;
+            padding: 40px;
+            border-top: 1px solid rgba(132, 135, 137, 0.1);
+        }
+
+        .footer-title {
+            font-size: 14px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 16px;
+        }
+
+        .designers {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .designer {
+            text-align: center;
+        }
+
+        .designer-name {
+            font-size: 12px;
+            color: #D4D5D7;
+            margin-bottom: 4px;
+        }
+
+        .designer-style {
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .designs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>WaveBox 声音源选择</h1>
+        <p>五种设计方案 · 融合日本美学与世界设计大师风格<br>为您的收音机应用打造独特的声源切换体验</p>
+    </header>
+
+    <div class="designs-grid">
+        <!-- 方案1: 深泽直人 - 无意识转盘 -->
+        <div class="design-card design-1">
+            <div class="design-preview">
+                <div class="fukasawa-indicator"></div>
+                <div class="fukasawa-dial">
+                    <div class="dial-outer">
+                        <div class="dial-groove"></div>
+                        <div class="dial-notches">
+                            <!-- 生成刻度 -->
+                            <div class="notch" style="transform: rotate(0deg)"></div>
+                            <div class="notch" style="transform: rotate(30deg)"></div>
+                            <div class="notch" style="transform: rotate(60deg)"></div>
+                            <div class="notch active" style="transform: rotate(90deg)"></div>
+                            <div class="notch" style="transform: rotate(120deg)"></div>
+                            <div class="notch" style="transform: rotate(150deg)"></div>
+                            <div class="notch" style="transform: rotate(180deg)"></div>
+                            <div class="notch" style="transform: rotate(210deg)"></div>
+                            <div class="notch" style="transform: rotate(240deg)"></div>
+                            <div class="notch" style="transform: rotate(270deg)"></div>
+                            <div class="notch" style="transform: rotate(300deg)"></div>
+                            <div class="notch" style="transform: rotate(330deg)"></div>
+                        </div>
+                        <div class="source-labels">
+                            <span class="source-label" style="top: 15%; left: 50%;">FM</span>
+                            <span class="source-label active" style="top: 50%; right: 8%;">Live</span>
+                            <span class="source-label" style="bottom: 15%; left: 50%;">AM</span>
+                            <span class="source-label" style="top: 50%; left: 8%;">Net</span>
+                        </div>
+                        <div class="dial-center">
+                            <span class="dial-icon">📻</span>
+                            <span class="dial-label">LIVE RADIO</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="fukasawa-hint">ROTATE TO SELECT</div>
+            </div>
+            <div class="design-info">
+                <div class="design-number">DESIGN 01</div>
+                <div class="design-title">无意识转盘</div>
+                <div class="design-subtitle">深泽直人 · Naoto Fukasawa · 无意识设计</div>
+                <div class="design-desc">
+                    灵感来源于传统收音机的调谐旋钮。用户通过旋转手势自然选择声源，无需思考即可操作。圆形设计呼应传统电台的操作方式，带来熟悉而温暖的交互体验。
+                </div>
+                <div class="design-features">
+                    <span class="feature-tag">旋转手势</span>
+                    <span class="feature-tag">触觉反馈</span>
+                    <span class="feature-tag">无意识交互</span>
+                    <span class="feature-tag">怀旧感</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方案2: 原研哉 - 留白呼吸 -->
+        <div class="design-card design-2">
+            <div class="design-preview">
+                <div class="hara-container">
+                    <div class="hara-title">SOUND SOURCE</div>
+                    <div class="hara-sources">
+                        <div class="hara-source">
+                            <div class="hara-dot"></div>
+                            <span class="hara-name">FM 广播</span>
+                        </div>
+                        <div class="hara-line"></div>
+                        <div class="hara-source active">
+                            <div class="hara-dot"></div>
+                            <span class="hara-name">直播电台</span>
+                        </div>
+                        <div class="hara-line"></div>
+                        <div class="hara-source">
+                            <div class="hara-dot"></div>
+                            <span class="hara-name">网络流媒体</span>
+                        </div>
+                        <div class="hara-line"></div>
+                        <div class="hara-source">
+                            <div class="hara-dot"></div>
+                            <span class="hara-name">播客节目</span>
+                        </div>
+                    </div>
+                    <div class="hara-footer">
+                        <div class="hara-footer-dot"></div>
+                        <div class="hara-footer-dot active"></div>
+                        <div class="hara-footer-dot"></div>
+                        <div class="hara-footer-dot"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="design-info">
+                <div class="design-number">DESIGN 02</div>
+                <div class="design-title">留白呼吸</div>
+                <div class="design-subtitle">原研哉 · Kenya Hara · 白的美学</div>
+                <div class="design-desc">
+                    以极致的留白和微妙的墨点呈现选项。每个声源如同宣纸上的一滴墨，选中时墨点扩散，未选中时静默等待。整体设计追求"空"的境界，让用户在宁静中做出选择。
+                </div>
+                <div class="design-features">
+                    <span class="feature-tag">极简留白</span>
+                    <span class="feature-tag">墨点变化</span>
+                    <span class="feature-tag">呼吸动效</span>
+                    <span class="feature-tag">禅意美学</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方案3: Nendo/佐藤大 - 折叠卡片 -->
+        <div class="design-card design-3">
+            <div class="design-preview">
+                <div class="nendo-stack">
+                    <div class="nendo-card">
+                        <div class="nendo-card-content">
+                            <div class="nendo-icon">📻</div>
+                            <div class="nendo-text">
+                                <div class="nendo-name">直播电台</div>
+                                <div class="nendo-desc">FM 103.9 北京交通广播</div>
+                            </div>
+                            <div class="nendo-indicator"></div>
+                        </div>
+                    </div>
+                    <div class="nendo-card">
+                        <div class="nendo-card-content">
+                            <div class="nendo-icon">🎵</div>
+                            <div class="nendo-text">
+                                <div class="nendo-name">音乐频道</div>
+                                <div class="nendo-desc">Hit FM 88.7</div>
+                            </div>
+                            <div class="nendo-indicator"></div>
+                        </div>
+                    </div>
+                    <div class="nendo-card">
+                        <div class="nendo-card-content">
+                            <div class="nendo-icon">🌐</div>
+                            <div class="nendo-text">
+                                <div class="nendo-name">网络流媒体</div>
+                                <div class="nendo-desc">全球网络电台</div>
+                            </div>
+                            <div class="nendo-indicator"></div>
+                        </div>
+                    </div>
+                    <div class="nendo-card">
+                        <div class="nendo-card-content">
+                            <div class="nendo-icon">🎙️</div>
+                            <div class="nendo-text">
+                                <div class="nendo-name">播客</div>
+                                <div class="nendo-desc">精选播客节目</div>
+                            </div>
+                            <div class="nendo-indicator"></div>
+                        </div>
+                    </div>
+                    <div class="nendo-card">
+                        <div class="nendo-card-content">
+                            <div class="nendo-icon">📁</div>
+                            <div class="nendo-text">
+                                <div class="nendo-name">本地文件</div>
+                                <div class="nendo-desc">设备中的音频</div>
+                            </div>
+                            <div class="nendo-indicator"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nendo-hint">hover to expand</div>
+            </div>
+            <div class="design-info">
+                <div class="design-number">DESIGN 03</div>
+                <div class="design-title">折叠层次</div>
+                <div class="design-subtitle">佐藤大 · Oki Sato · Nendo 工作室</div>
+                <div class="design-desc">
+                    声源以堆叠卡片的形式呈现，如同一叠精心整理的唱片。悬停或点击时卡片优雅展开，露出隐藏的选项。这种设计隐藏了复杂性，只在需要时展现全貌。
+                </div>
+                <div class="design-features">
+                    <span class="feature-tag">卡片堆叠</span>
+                    <span class="feature-tag">展开动效</span>
+                    <span class="feature-tag">隐藏复杂</span>
+                    <span class="feature-tag">层次感</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方案4: 三宅一生 - 波纹褶皱 -->
+        <div class="design-card design-4">
+            <div class="design-preview">
+                <div class="issey-container">
+                    <div class="issey-ripple"></div>
+                    <div class="issey-ripple"></div>
+                    <div class="issey-ripple"></div>
+                    <div class="issey-ripple"></div>
+                    <div class="issey-ripple"></div>
+
+                    <div class="issey-orbits">
+                        <svg class="issey-connection" viewBox="0 0 300 300">
+                            <line x1="150" y1="150" x2="150" y2="25"/>
+                            <line x1="150" y1="150" x2="275" y2="150"/>
+                            <line x1="150" y1="150" x2="150" y2="275"/>
+                            <line x1="150" y1="150" x2="25" y2="150"/>
+                        </svg>
+                        <div class="issey-orbit-item">📻</div>
+                        <div class="issey-orbit-item">🎵</div>
+                        <div class="issey-orbit-item">🌐</div>
+                        <div class="issey-orbit-item">🎙️</div>
+                    </div>
+
+                    <div class="issey-sources">
+                        <div class="issey-center">
+                            <span class="issey-icon">🔊</span>
+                            <span class="issey-label">SOURCE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="design-info">
+                <div class="design-number">DESIGN 04</div>
+                <div class="design-title">波纹共鸣</div>
+                <div class="design-subtitle">三宅一生 · Issey Miyake · 褶皱美学</div>
+                <div class="design-desc">
+                    以声波波纹为设计语言，声源围绕中心点分布如同涟漪扩散。选择时产生共鸣效果，波纹向外扩展。灵感来源于三宅一生Pleats Please的褶皱美学和声波的物理特性。
+                </div>
+                <div class="design-features">
+                    <span class="feature-tag">波纹扩散</span>
+                    <span class="feature-tag">轨道布局</span>
+                    <span class="feature-tag">有机曲线</span>
+                    <span class="feature-tag">声波可视化</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方案5: 迪特·拉姆斯 - 功能网格 -->
+        <div class="design-card design-5">
+            <div class="design-preview">
+                <div class="rams-container">
+                    <div class="rams-header">
+                        <div class="rams-title">SOUND SOURCE</div>
+                        <div class="rams-subtitle">SELECT INPUT</div>
+                        <div class="rams-divider"></div>
+                    </div>
+
+                    <div class="rams-grid">
+                        <div class="rams-item">
+                            <span class="rams-item-number">01</span>
+                            <div class="rams-item-icon">📻</div>
+                            <div class="rams-item-name">FM RADIO</div>
+                            <div class="rams-item-desc">传统调频广播接收</div>
+                        </div>
+                        <div class="rams-item active">
+                            <span class="rams-item-number">02</span>
+                            <div class="rams-item-icon">🔴</div>
+                            <div class="rams-item-name">LIVE</div>
+                            <div class="rams-item-desc">实时直播电台</div>
+                        </div>
+                        <div class="rams-item">
+                            <span class="rams-item-number">03</span>
+                            <div class="rams-item-icon">🌐</div>
+                            <div class="rams-item-name">STREAM</div>
+                            <div class="rams-item-desc">网络流媒体</div>
+                        </div>
+                        <div class="rams-item">
+                            <span class="rams-item-number">04</span>
+                            <div class="rams-item-icon">🎙️</div>
+                            <div class="rams-item-name">PODCAST</div>
+                            <div class="rams-item-desc">播客订阅内容</div>
+                        </div>
+                        <div class="rams-item">
+                            <span class="rams-item-number">05</span>
+                            <div class="rams-item-icon">📁</div>
+                            <div class="rams-item-name">LOCAL</div>
+                            <div class="rams-item-desc">本地音频文件</div>
+                        </div>
+                        <div class="rams-item">
+                            <span class="rams-item-number">06</span>
+                            <div class="rams-item-icon">⚙️</div>
+                            <div class="rams-item-name">CUSTOM</div>
+                            <div class="rams-item-desc">自定义音源</div>
+                        </div>
+                    </div>
+
+                    <div class="rams-footer">
+                        <div class="rams-status">
+                            <div class="rams-status-dot"></div>
+                            <span class="rams-status-text">LIVE CONNECTED</span>
+                        </div>
+                        <button class="rams-confirm">CONFIRM</button>
+                    </div>
+                </div>
+            </div>
+            <div class="design-info">
+                <div class="design-number">DESIGN 05</div>
+                <div class="design-title">功能格栅</div>
+                <div class="design-subtitle">迪特·拉姆斯 · Dieter Rams · 博朗设计</div>
+                <div class="design-desc">
+                    遵循"好的设计是尽可能少的设计"原则。清晰的网格布局，每个选项都有明确的编号和说明。黑白灰为主色，功能至上，没有多余装饰。致敬博朗经典收音机的设计语言。
+                </div>
+                <div class="design-features">
+                    <span class="feature-tag">网格系统</span>
+                    <span class="feature-tag">功能至上</span>
+                    <span class="feature-tag">清晰编号</span>
+                    <span class="feature-tag">博朗美学</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-title">设计灵感来源</div>
+        <div class="designers">
+            <div class="designer">
+                <div class="designer-name">深泽直人</div>
+                <div class="designer-style">无意识设计</div>
+            </div>
+            <div class="designer">
+                <div class="designer-name">原研哉</div>
+                <div class="designer-style">白的美学</div>
+            </div>
+            <div class="designer">
+                <div class="designer-name">佐藤大</div>
+                <div class="designer-style">Nendo 隐藏设计</div>
+            </div>
+            <div class="designer">
+                <div class="designer-name">三宅一生</div>
+                <div class="designer-style">褶皱波纹</div>
+            </div>
+            <div class="designer">
+                <div class="designer-name">迪特·拉姆斯</div>
+                <div class="designer-style">博朗功能主义</div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

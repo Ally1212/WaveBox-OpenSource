@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WaveBox - 播放</title>
+    <style>
+        :root {
+            --purple-deep: #0f0518;
+            --purple-mid: #1e0a3c;
+            --purple-light: #4c1d95;
+            --purple-glow: #a855f7;
+            --pink-glow: #ec4899;
+            --cyan-glow: #22d3ee;
+            --text: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif;
+            background: linear-gradient(180deg, var(--purple-deep) 0%, var(--purple-mid) 100%);
+            color: var(--text);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 波形背景 */
+        .wave-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: -50%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 0%, rgba(168, 85, 247, 0.1) 100%);
+            border-radius: 50% 50% 0 0;
+            transform-origin: bottom center;
+        }
+
+        .wave:nth-child(1) {
+            animation: wave 8s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        .wave:nth-child(2) {
+            animation: wave 10s ease-in-out infinite reverse;
+            opacity: 0.4;
+            height: 80%;
+        }
+
+        .wave:nth-child(3) {
+            animation: wave 12s ease-in-out infinite;
+            opacity: 0.2;
+            height: 60%;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: translateX(0) scaleY(1); }
+            50% { transform: translateX(2%) scaleY(1.1); }
+        }
+
+        /* 粒子 */
+        .particles {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--purple-glow);
+            border-radius: 50%;
+            opacity: 0;
+            animation: rise 6s infinite;
+        }
+
+        @keyframes rise {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-20vh) scale(1);
+            }
+        }
+
+        /* 光晕 */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orb.center {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--purple-glow) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* 容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 60px 24px 40px;
+        }
+
+        /* 顶栏 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .station-info {
+            flex: 1;
+        }
+
+        .station-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            opacity: 0.9;
+        }
+
+        .station-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ef4444;
+            font-weight: 500;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .setting-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .setting-btn svg {
+            width: 22px;
+            height: 22px;
+            color: var(--text);
+            opacity: 0.8;
+        }
+
+        /* 主播放区域 */
+        .play-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 超大播放按钮 */
+        .play-btn-wrapper {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        /* 外圈光环 */
+        .play-ring {
+            position: absolute;
+            inset: -30px;
+            border-radius: 50%;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            animation: ring-pulse 3s ease-out infinite;
+        }
+
+        .play-ring:nth-child(2) {
+            inset: -50px;
+            animation-delay: 0.5s;
+            border-color: rgba(168, 85, 247, 0.2);
+        }
+
+        .play-ring:nth-child(3) {
+            inset: -70px;
+            animation-delay: 1s;
+            border-color: rgba(168, 85, 247, 0.1);
+        }
+
+        @keyframes ring-pulse {
+            0% { transform: scale(0.9); opacity: 1; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        .play-btn {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--purple-glow) 0%, var(--pink-glow) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 0 60px rgba(168, 85, 247, 0.5),
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                inset 0 2px 20px rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        .play-btn.playing {
+            animation: breathe 2.5s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow:
+                    0 0 60px rgba(168, 85, 247, 0.5),
+                    0 20px 40px rgba(0, 0, 0, 0.3),
+                    inset 0 2px 20px rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                transform: scale(1.03);
+                box-shadow:
+                    0 0 80px rgba(168, 85, 247, 0.6),
+                    0 25px 50px rgba(0, 0, 0, 0.3),
+                    inset 0 2px 20px rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        .play-btn svg {
+            width: 64px;
+            height: 64px;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .play-btn .play-icon {
+            margin-left: 6px;
+        }
+
+        /* 音频可视化（播放状态） */
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            height: 32px;
+            margin-bottom: 60px;
+        }
+
+        .visualizer-bar {
+            width: 4px;
+            background: linear-gradient(180deg, var(--purple-glow) 0%, var(--pink-glow) 100%);
+            border-radius: 2px;
+            animation: visualize 0.8s ease-in-out infinite;
+        }
+
+        .visualizer-bar:nth-child(1) { height: 12px; animation-delay: 0s; }
+        .visualizer-bar:nth-child(2) { height: 20px; animation-delay: 0.1s; }
+        .visualizer-bar:nth-child(3) { height: 28px; animation-delay: 0.2s; }
+        .visualizer-bar:nth-child(4) { height: 32px; animation-delay: 0.3s; }
+        .visualizer-bar:nth-child(5) { height: 24px; animation-delay: 0.4s; }
+        .visualizer-bar:nth-child(6) { height: 16px; animation-delay: 0.5s; }
+        .visualizer-bar:nth-child(7) { height: 8px; animation-delay: 0.6s; }
+
+        @keyframes visualize {
+            0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        /* 底部控制 */
+        .bottom-controls {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .control-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .control-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover .control-icon {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .control-icon svg {
+            width: 26px;
+            height: 26px;
+            color: var(--text);
+            opacity: 0.9;
+        }
+
+        .control-label {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        /* 定时激活状态 */
+        .control-btn.active .control-icon {
+            background: rgba(168, 85, 247, 0.3);
+            border-color: rgba(168, 85, 247, 0.5);
+        }
+
+        .control-btn.active .control-icon svg {
+            color: var(--purple-glow);
+        }
+
+        .control-btn.active .control-label {
+            color: var(--purple-glow);
+        }
+
+        /* 定时弹窗 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .timer-modal {
+            width: 100%;
+            max-width: 500px;
+            background: linear-gradient(180deg, rgba(30, 10, 60, 0.95) 0%, rgba(15, 5, 24, 0.98) 100%);
+            border-radius: 28px 28px 0 0;
+            padding: 28px 24px 44px;
+            border-top: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .modal-handle {
+            width: 36px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 0 auto 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .timer-option {
+            padding: 20px 16px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timer-option:active {
+            transform: scale(0.98);
+        }
+
+        .timer-option.selected {
+            background: rgba(168, 85, 247, 0.3);
+            border-color: var(--purple-glow);
+        }
+
+        .timer-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .timer-unit {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .timer-option.selected .timer-unit {
+            color: var(--purple-glow);
+        }
+    </style>
+</head>
+<body>
+    <!-- 波形背景 -->
+    <div class="wave-container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <!-- 粒子 -->
+    <div class="particles" id="particles"></div>
+
+    <!-- 中心光晕 -->
+    <div class="glow-orb center"></div>
+
+    <div class="container">
+        <!-- 顶栏 -->
+        <div class="top-bar">
+            <div class="station-info">
+                <div class="station-name">北京交通广播</div>
+                <div class="station-meta">
+                    <span>FM 103.9</span>
+                    <span class="live-badge">
+                        <span class="live-dot"></span>
+                        直播中
+                    </span>
+                </div>
+            </div>
+            <div class="setting-btn" onclick="location.href='04-settings.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 播放区域 -->
+        <div class="play-area">
+            <div class="play-btn-wrapper">
+                <div class="play-ring"></div>
+                <div class="play-ring"></div>
+                <div class="play-ring"></div>
+                <div class="play-btn playing" onclick="togglePlay(this)">
+                    <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 音频可视化 -->
+            <div class="visualizer">
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+            </div>
+        </div>
+
+        <!-- 底部控制 -->
+        <div class="bottom-controls">
+            <div class="control-btn" onclick="nextStation()">
+                <div class="control-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                    </svg>
+                </div>
+                <span class="control-label">下一个</span>
+            </div>
+
+            <div class="control-btn active" onclick="showTimer()">
+                <div class="control-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12,6 12,12 16,14"/>
+                    </svg>
+                </div>
+                <span class="control-label">30 分钟</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 定时弹窗 -->
+    <div class="modal-overlay" onclick="hideTimer(event)">
+        <div class="timer-modal" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <div class="modal-title">定时关闭</div>
+            <div class="timer-grid">
+                <div class="timer-option" onclick="setTimer(this, 15)">
+                    <div class="timer-value">15</div>
+                    <div class="timer-unit">分钟</div>
+                </div>
+                <div class="timer-option selected" onclick="setTimer(this, 30)">
+                    <div class="timer-value">30</div>
+                    <div class="timer-unit">分钟</div>
+                </div>
+                <div class="timer-option" onclick="setTimer(this, 45)">
+                    <div class="timer-value">45</div>
+                    <div class="timer-unit">分钟</div>
+                </div>
+                <div class="timer-option" onclick="setTimer(this, 60)">
+                    <div class="timer-value">60</div>
+                    <div class="timer-unit">分钟</div>
+                </div>
+                <div class="timer-option" onclick="setTimer(this, 90)">
+                    <div class="timer-value">90</div>
+                    <div class="timer-unit">分钟</div>
+                </div>
+                <div class="timer-option" onclick="setTimer(this, 0)">
+                    <div class="timer-value">关闭</div>
+                    <div class="timer-unit">定时</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生成粒子
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const count = 20;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        function togglePlay(btn) {
+            btn.classList.toggle('playing');
+            const playIcon = btn.querySelector('.play-icon');
+            const pauseIcon = btn.querySelector('.pause-icon');
+            const visualizer = document.querySelector('.visualizer');
+
+            if (btn.classList.contains('playing')) {
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+                visualizer.style.opacity = '1';
+            } else {
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+                visualizer.style.opacity = '0.3';
+            }
+        }
+
+        function nextStation() {
+            // 模拟切换
+            const names = ['中国之声', '音乐之声', '经济之声', '北京交通广播'];
+            const freqs = ['FM 106.1', 'FM 90.0', 'FM 96.6', 'FM 103.9'];
+            const idx = Math.floor(Math.random() * names.length);
+            document.querySelector('.station-name').textContent = names[idx];
+            document.querySelector('.station-meta span').textContent = freqs[idx];
+        }
+
+        function showTimer() {
+            document.querySelector('.modal-overlay').classList.add('show');
+        }
+
+        function hideTimer(e) {
+            if (e.target.classList.contains('modal-overlay')) {
+                document.querySelector('.modal-overlay').classList.remove('show');
+            }
+        }
+
+        function setTimer(el, minutes) {
+            document.querySelectorAll('.timer-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+
+            const timerBtn = document.querySelectorAll('.control-btn')[1];
+            const label = timerBtn.querySelector('.control-label');
+
+            if (minutes === 0) {
+                timerBtn.classList.remove('active');
+                label.textContent = '定时';
+            } else {
+                timerBtn.classList.add('active');
+                label.textContent = minutes + ' 分钟';
+            }
+
+            setTimeout(() => {
+                document.querySelector('.modal-overlay').classList.remove('show');
+            }, 200);
+        }
+    </script>
+</body>
+</html>

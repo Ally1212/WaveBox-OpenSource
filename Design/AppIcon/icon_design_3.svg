@@ -1,0 +1,45 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 深色背景 -->
+    <linearGradient id="bgGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a0a2e"/>
+      <stop offset="100%" style="stop-color:#16082a"/>
+    </linearGradient>
+
+    <!-- 盒子渐变 -->
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a855f7"/>
+      <stop offset="100%" style="stop-color:#ec4899"/>
+    </linearGradient>
+
+    <!-- 内部波形 -->
+    <linearGradient id="innerWave" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#1a0a2e"/>
+      <stop offset="100%" style="stop-color:#2d1850"/>
+    </linearGradient>
+
+    <filter id="boxGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="25" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1024" height="1024" rx="224" fill="url(#bgGrad3)"/>
+
+  <!-- 发光的盒子轮廓 -->
+  <g filter="url(#boxGlow)">
+    <rect x="262" y="262" width="500" height="500" rx="80" fill="none" stroke="url(#boxGrad)" stroke-width="12"/>
+  </g>
+
+  <!-- 盒子内的波形 -->
+  <g>
+    <rect x="362" y="412" width="40" height="200" rx="20" fill="url(#boxGrad)" opacity="0.6"/>
+    <rect x="452" y="332" width="40" height="360" rx="20" fill="url(#boxGrad)" opacity="0.8"/>
+    <rect x="542" y="372" width="40" height="280" rx="20" fill="url(#boxGrad)"/>
+    <rect x="632" y="412" width="40" height="200" rx="20" fill="url(#boxGrad)" opacity="0.6"/>
+  </g>
+</svg>

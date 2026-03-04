@@ -1,0 +1,24 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a0f"/>
+      <stop offset="100%" style="stop-color:#0f0f18"/>
+    </linearGradient>
+    <linearGradient id="ac3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22d3ee"/>
+      <stop offset="100%" style="stop-color:#a855f7"/>
+    </linearGradient>
+    <filter id="g3">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg3)"/>
+  <!-- 漂浮气泡 -->
+  <g filter="url(#g3)">
+    <circle cx="320" cy="580" r="100" fill="url(#ac3)" opacity="0.9"/>
+    <circle cx="512" cy="400" r="160" fill="url(#ac3)"/>
+    <circle cx="680" cy="620" r="80" fill="url(#ac3)" opacity="0.7"/>
+    <circle cx="600" cy="320" r="50" fill="url(#ac3)" opacity="0.5"/>
+  </g>
+</svg>

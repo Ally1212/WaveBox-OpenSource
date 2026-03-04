@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveBox - 半圆形转盘设计方案</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #000000;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --text-primary: #F5F5F7;
+            --text-secondary: #A1A1A6;
+            --text-dim: #6E6E73;
+            --titanium-silver: #B8B9BB;
+            --titanium-gray: #848789;
+            --violet-primary: #8B5CF6;
+            --pink-primary: #EC4899;
+            --live-green: #34D399;
+            --timer-blue: #60A5FA;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .designer-refs {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .designer-ref {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Scheme Grid */
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        /* Scheme Card */
+        .scheme-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .scheme-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.15);
+        }
+
+        .scheme-card.recommended {
+            border: 2px solid var(--violet-primary);
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.2);
+        }
+
+        .scheme-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .scheme-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--violet-primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .scheme-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .scheme-designer {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .recommended-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-left: 12px;
+        }
+
+        /* Preview Area */
+        .scheme-preview {
+            height: 380px;
+            background: radial-gradient(ellipse at center bottom, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Scheme 1: Braun Dial */
+        .braun-dial {
+            position: relative;
+            width: 320px;
+            height: 200px;
+        }
+
+        .braun-arc {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 150px;
+            border: 2px solid var(--titanium-gray);
+            border-bottom: none;
+            border-radius: 150px 150px 0 0;
+        }
+
+        .braun-ticks {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 140px;
+        }
+
+        .braun-tick {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: var(--titanium-silver);
+            transform-origin: bottom center;
+        }
+
+        .braun-tick.major {
+            height: 20px;
+            width: 3px;
+            background: var(--text-primary);
+        }
+
+        .braun-tick.minor {
+            height: 12px;
+            opacity: 0.6;
+        }
+
+        .braun-needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            height: 130px;
+            background: linear-gradient(to top, #FF3B30, #FF6B6B);
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(15deg);
+            border-radius: 2px;
+            animation: needleMove 4s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(255, 59, 48, 0.5);
+        }
+
+        @keyframes needleMove {
+            0%, 100% { transform: translateX(-50%) rotate(-45deg); }
+            50% { transform: translateX(-50%) rotate(45deg); }
+        }
+
+        .braun-center {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 16px;
+            background: var(--titanium-silver);
+            border-radius: 50%;
+            border: 2px solid var(--text-primary);
+        }
+
+        .braun-freq {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'SF Mono', monospace;
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .braun-labels {
+            position: absolute;
+            bottom: 160px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: space-between;
+            width: 280px;
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        /* Scheme 2: Vinyl Record */
+        .vinyl-wheel {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .vinyl-disc {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background:
+                repeating-radial-gradient(
+                    circle at center,
+                    transparent 0px,
+                    transparent 8px,
+                    rgba(255,255,255,0.03) 8px,
+                    rgba(255,255,255,0.03) 10px
+                );
+            border: 2px solid var(--border-glass);
+            animation: vinylSpin 20s linear infinite;
+        }
+
+        @keyframes vinylSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vinyl-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+        }
+
+        .vinyl-stations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            animation: vinylSpin 20s linear infinite;
+        }
+
+        .vinyl-station {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .vinyl-pointer {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 16px solid var(--live-green);
+            filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.6));
+        }
+
+        /* Scheme 3: Compass */
+        .compass-nav {
+            position: relative;
+            width: 280px;
+            height: 280px;
+        }
+
+        .compass-ring {
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--border-glass);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .compass-label {
+            position: absolute;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .compass-label.north { top: 8px; left: 50%; transform: translateX(-50%); color: var(--timer-blue); }
+        .compass-label.south { bottom: 8px; left: 50%; transform: translateX(-50%); color: var(--live-green); }
+        .compass-label.east { right: 8px; top: 50%; transform: translateY(-50%); color: var(--pink-primary); }
+        .compass-label.west { left: 8px; top: 50%; transform: translateY(-50%); color: var(--violet-primary); }
+
+        .compass-needle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 100px;
+            background: linear-gradient(to top, var(--titanium-gray), var(--text-primary));
+            transform-origin: bottom center;
+            transform: translate(-50%, -100%) rotate(0deg);
+            border-radius: 2px;
+            animation: compassRotate 6s ease-in-out infinite;
+        }
+
+        @keyframes compassRotate {
+            0%, 100% { transform: translate(-50%, -100%) rotate(-30deg); }
+            25% { transform: translate(-50%, -100%) rotate(60deg); }
+            50% { transform: translate(-50%, -100%) rotate(120deg); }
+            75% { transform: translate(-50%, -100%) rotate(200deg); }
+        }
+
+        .compass-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .compass-stations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .compass-station {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--titanium-silver);
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        /* Scheme 4: Orbital */
+        .orbital-system {
+            position: relative;
+            width: 320px;
+            height: 320px;
+        }
+
+        .orbital-ring {
+            position: absolute;
+            border: 1px solid var(--border-glass);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .orbital-ring.ring1 { width: 120px; height: 120px; }
+        .orbital-ring.ring2 { width: 200px; height: 200px; }
+        .orbital-ring.ring3 { width: 280px; height: 280px; }
+
+        .orbital-sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, var(--titanium-silver), var(--titanium-gray));
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.4);
+        }
+
+        .orbital-planets {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .planet-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center;
+        }
+
+        .planet-orbit.orbit1 { animation: orbit1 8s linear infinite; }
+        .planet-orbit.orbit2 { animation: orbit2 12s linear infinite reverse; }
+        .planet-orbit.orbit3 { animation: orbit3 16s linear infinite; }
+
+        @keyframes orbit1 { from { transform: rotate(0deg) translateX(60px); } to { transform: rotate(360deg) translateX(60px); } }
+        @keyframes orbit2 { from { transform: rotate(0deg) translateX(100px); } to { transform: rotate(360deg) translateX(100px); } }
+        @keyframes orbit3 { from { transform: rotate(0deg) translateX(140px); } to { transform: rotate(360deg) translateX(140px); } }
+
+        .planet {
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), var(--violet-primary));
+            border-radius: 50%;
+            margin: -12px;
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+        }
+
+        .planet.small {
+            width: 16px;
+            height: 16px;
+            margin: -8px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), var(--pink-primary));
+        }
+
+        /* Scheme 5: Zen Ripple */
+        .zen-ripple {
+            position: relative;
+            width: 320px;
+            height: 200px;
+        }
+
+        .ripple-wave {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid var(--border-glass);
+            border-bottom: none;
+            border-radius: 999px 999px 0 0;
+            opacity: 0;
+            animation: rippleExpand 4s ease-out infinite;
+        }
+
+        .ripple-wave:nth-child(1) { width: 100px; height: 50px; animation-delay: 0s; }
+        .ripple-wave:nth-child(2) { width: 160px; height: 80px; animation-delay: 1s; }
+        .ripple-wave:nth-child(3) { width: 220px; height: 110px; animation-delay: 2s; }
+        .ripple-wave:nth-child(4) { width: 280px; height: 140px; animation-delay: 3s; }
+
+        @keyframes rippleExpand {
+            0% { opacity: 0.8; transform: translateX(-50%) scale(0.8); }
+            100% { opacity: 0; transform: translateX(-50%) scale(1.2); }
+        }
+
+        .zen-dots {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 140px;
+        }
+
+        .zen-dot {
+            position: absolute;
+            background: var(--titanium-silver);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .zen-dot:hover {
+            transform: scale(1.5);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+        }
+
+        .zen-pointer {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--border-glass), transparent);
+        }
+
+        .zen-pointer::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, var(--titanium-gray), var(--titanium-silver));
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Info Panel */
+        .scheme-info {
+            padding: 24px;
+        }
+
+        .info-quote {
+            font-style: italic;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+            padding-left: 16px;
+            border-left: 3px solid var(--violet-primary);
+        }
+
+        .info-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .feature-tag {
+            font-size: 12px;
+            padding: 4px 12px;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            color: var(--violet-primary);
+        }
+
+        .info-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stat-stars {
+            color: #FFD700;
+        }
+
+        .info-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Station Info Preview */
+        .station-info-preview {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+        }
+
+        .station-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .station-freq {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .station-rating {
+            font-size: 12px;
+            color: #FFD700;
+            margin-top: 4px;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            margin-top: 60px;
+        }
+
+        .comparison-title {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .comparison-table th {
+            background: rgba(139, 92, 246, 0.1);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .comparison-table td {
+            color: var(--text-secondary);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table .scheme-col {
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: left;
+        }
+
+        /* Recommendation */
+        .recommendation {
+            margin-top: 60px;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 24px;
+            text-align: center;
+        }
+
+        .recommendation h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .recommendation p {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+        }
+
+        .recommendation-cards {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .rec-card {
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            min-width: 200px;
+        }
+
+        .rec-card.primary {
+            border-color: var(--violet-primary);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
+        }
+
+        .rec-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .rec-card p {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin: 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid var(--border-glass);
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>WaveBox 半圆形转盘设计</h1>
+            <p>5种世界级设计方案 - 点击图标翻转后展示的电台选择器，包含31个电台的详细信息展示</p>
+            <div class="designer-refs">
+                <div class="designer-ref">Dieter Rams</div>
+                <div class="designer-ref">Marc Newson</div>
+                <div class="designer-ref">Naoto Fukasawa</div>
+                <div class="designer-ref">Jony Ive</div>
+                <div class="designer-ref">Kenya Hara</div>
+            </div>
+        </header>
+
+        <!-- Schemes Grid -->
+        <div class="schemes-grid">
+            <!-- Scheme 1: Braun Dial -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">Scheme 01</div>
+                    <div class="scheme-title">经典FM收音机刻度盘</div>
+                    <div class="scheme-designer">Dieter Rams · Braun T3</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="station-info-preview">
+                        <div class="station-name">北京交通广播</div>
+                        <div class="station-freq">FM 103.9 MHz</div>
+                        <div class="station-rating">★★★★★</div>
+                    </div>
+                    <div class="braun-dial">
+                        <div class="braun-freq">103.9</div>
+                        <div class="braun-labels">
+                            <span>87.5</span>
+                            <span>93</span>
+                            <span>99</span>
+                            <span>105</span>
+                            <span>108</span>
+                        </div>
+                        <div class="braun-arc"></div>
+                        <div class="braun-ticks">
+                            <!-- Major ticks -->
+                            <div class="braun-tick major" style="transform: translateX(-50%) rotate(-75deg);"></div>
+                            <div class="braun-tick major" style="transform: translateX(-50%) rotate(-37.5deg);"></div>
+                            <div class="braun-tick major" style="transform: translateX(-50%) rotate(0deg);"></div>
+                            <div class="braun-tick major" style="transform: translateX(-50%) rotate(37.5deg);"></div>
+                            <div class="braun-tick major" style="transform: translateX(-50%) rotate(75deg);"></div>
+                            <!-- Minor ticks -->
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(-60deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(-45deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(-30deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(-15deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(15deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(30deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(45deg);"></div>
+                            <div class="braun-tick minor" style="transform: translateX(-50%) rotate(60deg);"></div>
+                        </div>
+                        <div class="braun-needle"></div>
+                        <div class="braun-center"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <div class="info-quote">"Less, but better" — Dieter Rams</div>
+                    <div class="info-features">
+                        <span class="feature-tag">线性频率刻度</span>
+                        <span class="feature-tag">红色指针</span>
+                        <span class="feature-tag">惯性滚动</span>
+                        <span class="feature-tag">触觉反馈</span>
+                    </div>
+                    <div class="info-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">实现难度</div>
+                            <div class="stat-value stat-stars">★★☆☆☆</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">开发时间</div>
+                            <div class="stat-value">2-3天</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">易用性</div>
+                            <div class="stat-value stat-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="info-description">
+                        致敬Braun T3收音机的极简设计。红色指针在150°弧线上滑动，31个电台对应31个刻度点。滑动时有精确的触觉反馈，指针自动吸附到最近的电台。频率数字大字体显示在中央。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scheme 2: Vinyl Record -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">Scheme 02</div>
+                    <div class="scheme-title">黑胶唱片旋转盘</div>
+                    <div class="scheme-designer">Marc Newson · Organic Forms</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="vinyl-pointer"></div>
+                    <div class="vinyl-wheel">
+                        <div class="vinyl-disc"></div>
+                        <div class="vinyl-stations">
+                            <div class="vinyl-station" style="top: 15%; left: 50%; transform: translateX(-50%);">北京</div>
+                            <div class="vinyl-station" style="top: 25%; left: 75%;">上海</div>
+                            <div class="vinyl-station" style="top: 50%; left: 85%;">CRI</div>
+                            <div class="vinyl-station" style="top: 75%; left: 75%;">浙江</div>
+                            <div class="vinyl-station" style="top: 85%; left: 50%; transform: translateX(-50%);">江苏</div>
+                            <div class="vinyl-station" style="top: 75%; left: 25%;">YES</div>
+                            <div class="vinyl-station" style="top: 50%; left: 15%;">KEXP</div>
+                            <div class="vinyl-station" style="top: 25%; left: 25%;">RTHK</div>
+                        </div>
+                        <div class="vinyl-center"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <div class="info-quote">"Organic, sensual forms that invite touch" — Marc Newson</div>
+                    <div class="info-features">
+                        <span class="feature-tag">5层同心圆</span>
+                        <span class="feature-tag">惯性旋转</span>
+                        <span class="feature-tag">电台气泡</span>
+                        <span class="feature-tag">缩放预览</span>
+                    </div>
+                    <div class="info-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">实现难度</div>
+                            <div class="stat-value stat-stars">★★★★☆</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">开发时间</div>
+                            <div class="stat-value">5-7天</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">视觉效果</div>
+                            <div class="stat-value stat-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="info-description">
+                        黑胶唱片风格的旋转轮盘。5个同心圆轨道分别承载不同类别的电台，每个电台显示为可点击的气泡。旋转时有真实的惯性物理效果，顶部三角指针指示当前选中的电台。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scheme 3: Compass -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">Scheme 03</div>
+                    <div class="scheme-title">指南针导航</div>
+                    <div class="scheme-designer">Naoto Fukasawa · 无意识设计</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="compass-nav">
+                        <div class="compass-ring">
+                            <div class="compass-label north">新闻 N</div>
+                            <div class="compass-label south">交通 S</div>
+                            <div class="compass-label east">音乐 E</div>
+                            <div class="compass-label west">国际 W</div>
+                            <div class="compass-stations">
+                                <!-- North - News -->
+                                <div class="compass-station" style="top: 20%; left: 45%;"></div>
+                                <div class="compass-station" style="top: 18%; left: 55%;"></div>
+                                <div class="compass-station" style="top: 25%; left: 38%;"></div>
+                                <!-- East - Music -->
+                                <div class="compass-station" style="top: 45%; right: 18%;"></div>
+                                <div class="compass-station" style="top: 55%; right: 20%;"></div>
+                                <div class="compass-station" style="top: 40%; right: 25%;"></div>
+                                <!-- South - Traffic -->
+                                <div class="compass-station" style="bottom: 20%; left: 45%;"></div>
+                                <div class="compass-station" style="bottom: 22%; left: 55%;"></div>
+                                <!-- West - International -->
+                                <div class="compass-station" style="top: 45%; left: 18%;"></div>
+                                <div class="compass-station" style="top: 55%; left: 20%;"></div>
+                            </div>
+                        </div>
+                        <div class="compass-needle"></div>
+                        <div class="compass-center"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <div class="info-quote">"Design dissolves into behavior" — Naoto Fukasawa</div>
+                    <div class="info-features">
+                        <span class="feature-tag">方位=类别</span>
+                        <span class="feature-tag">磁性吸附</span>
+                        <span class="feature-tag">陀螺仪控制</span>
+                        <span class="feature-tag">空间记忆</span>
+                    </div>
+                    <div class="info-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">实现难度</div>
+                            <div class="stat-value stat-stars">★★★☆☆</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">开发时间</div>
+                            <div class="stat-value">4-5天</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">发现性</div>
+                            <div class="stat-value stat-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="info-description">
+                        罗盘式界面，四个方位代表四种电台类别：北=新闻、东=音乐、南=交通、西=国际。指针具有磁性吸附效果，会自动靠近附近的电台。支持设备倾斜来旋转指针。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scheme 4: Orbital -->
+            <div class="scheme-card">
+                <div class="scheme-header">
+                    <div class="scheme-number">Scheme 04</div>
+                    <div class="scheme-title">轨道星系</div>
+                    <div class="scheme-designer">Jony Ive · Profound Simplicity</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="orbital-system">
+                        <div class="orbital-ring ring3"></div>
+                        <div class="orbital-ring ring2"></div>
+                        <div class="orbital-ring ring1"></div>
+                        <div class="orbital-planets">
+                            <div class="planet-orbit orbit1"><div class="planet"></div></div>
+                            <div class="planet-orbit orbit1" style="animation-delay: -2.7s;"><div class="planet small"></div></div>
+                            <div class="planet-orbit orbit1" style="animation-delay: -5.3s;"><div class="planet small"></div></div>
+                            <div class="planet-orbit orbit2"><div class="planet"></div></div>
+                            <div class="planet-orbit orbit2" style="animation-delay: -4s;"><div class="planet small"></div></div>
+                            <div class="planet-orbit orbit2" style="animation-delay: -8s;"><div class="planet"></div></div>
+                            <div class="planet-orbit orbit3"><div class="planet small"></div></div>
+                            <div class="planet-orbit orbit3" style="animation-delay: -5.3s;"><div class="planet small"></div></div>
+                            <div class="planet-orbit orbit3" style="animation-delay: -10.7s;"><div class="planet"></div></div>
+                        </div>
+                        <div class="orbital-sun"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <div class="info-quote">"Profound simplicity" — Jony Ive</div>
+                    <div class="info-features">
+                        <span class="feature-tag">3D视差</span>
+                        <span class="feature-tag">行星轨道</span>
+                        <span class="feature-tag">陀螺仪倾斜</span>
+                        <span class="feature-tag">捏合缩放</span>
+                    </div>
+                    <div class="info-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">实现难度</div>
+                            <div class="stat-value stat-stars">★★★★★</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">开发时间</div>
+                            <div class="stat-value">7-10天</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">视觉震撼</div>
+                            <div class="stat-value stat-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="info-description">
+                        电台如行星般围绕中心太阳旋转。三层轨道承载31个电台，内圈=热门、中圈=区域、外圈=国际。设备倾斜产生3D视差效果，点击行星放大显示详情。极具视觉冲击力。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scheme 5: Zen Ripple -->
+            <div class="scheme-card recommended">
+                <div class="scheme-header">
+                    <div class="scheme-number">Scheme 05</div>
+                    <div class="scheme-title">禅意水波纹 <span class="recommended-badge">推荐</span></div>
+                    <div class="scheme-designer">Kenya Hara · 白の美学</div>
+                </div>
+                <div class="scheme-preview">
+                    <div class="station-info-preview" style="background: none; border: none;">
+                        <div class="station-name">上海动感101</div>
+                        <div class="station-freq">FM 101.7 · 流行音乐</div>
+                    </div>
+                    <div class="zen-ripple">
+                        <div class="ripple-wave"></div>
+                        <div class="ripple-wave"></div>
+                        <div class="ripple-wave"></div>
+                        <div class="ripple-wave"></div>
+                        <div class="zen-dots">
+                            <!-- Layer 1 - Innermost -->
+                            <div class="zen-dot" style="width: 12px; height: 12px; bottom: 10px; left: 30%;"></div>
+                            <div class="zen-dot" style="width: 12px; height: 12px; bottom: 10px; left: 50%;"></div>
+                            <div class="zen-dot" style="width: 12px; height: 12px; bottom: 10px; left: 70%;"></div>
+                            <!-- Layer 2 -->
+                            <div class="zen-dot" style="width: 10px; height: 10px; bottom: 35px; left: 20%; opacity: 0.85;"></div>
+                            <div class="zen-dot" style="width: 10px; height: 10px; bottom: 40px; left: 40%; opacity: 0.85;"></div>
+                            <div class="zen-dot" style="width: 10px; height: 10px; bottom: 40px; left: 60%; opacity: 0.85;"></div>
+                            <div class="zen-dot" style="width: 10px; height: 10px; bottom: 35px; left: 80%; opacity: 0.85;"></div>
+                            <!-- Layer 3 -->
+                            <div class="zen-dot" style="width: 8px; height: 8px; bottom: 60px; left: 15%; opacity: 0.7;"></div>
+                            <div class="zen-dot" style="width: 8px; height: 8px; bottom: 70px; left: 30%; opacity: 0.7;"></div>
+                            <div class="zen-dot" style="width: 8px; height: 8px; bottom: 75px; left: 50%; opacity: 0.7;"></div>
+                            <div class="zen-dot" style="width: 8px; height: 8px; bottom: 70px; left: 70%; opacity: 0.7;"></div>
+                            <div class="zen-dot" style="width: 8px; height: 8px; bottom: 60px; left: 85%; opacity: 0.7;"></div>
+                            <!-- Layer 4 -->
+                            <div class="zen-dot" style="width: 6px; height: 6px; bottom: 95px; left: 25%; opacity: 0.5;"></div>
+                            <div class="zen-dot" style="width: 6px; height: 6px; bottom: 105px; left: 45%; opacity: 0.5;"></div>
+                            <div class="zen-dot" style="width: 6px; height: 6px; bottom: 105px; left: 55%; opacity: 0.5;"></div>
+                            <div class="zen-dot" style="width: 6px; height: 6px; bottom: 95px; left: 75%; opacity: 0.5;"></div>
+                            <!-- Layer 5 - Outermost -->
+                            <div class="zen-dot" style="width: 5px; height: 5px; bottom: 125px; left: 35%; opacity: 0.4;"></div>
+                            <div class="zen-dot" style="width: 5px; height: 5px; bottom: 130px; left: 50%; opacity: 0.4;"></div>
+                            <div class="zen-dot" style="width: 5px; height: 5px; bottom: 125px; left: 65%; opacity: 0.4;"></div>
+                        </div>
+                        <div class="zen-pointer"></div>
+                    </div>
+                </div>
+                <div class="scheme-info">
+                    <div class="info-quote">"The opposite of information is not ignorance, but indifference" — Kenya Hara</div>
+                    <div class="info-features">
+                        <span class="feature-tag">同心波纹</span>
+                        <span class="feature-tag">极简点阵</span>
+                        <span class="feature-tag">水波动画</span>
+                        <span class="feature-tag">98%留白</span>
+                    </div>
+                    <div class="info-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">实现难度</div>
+                            <div class="stat-value stat-stars">★★☆☆☆</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">开发时间</div>
+                            <div class="stat-value">2-3天</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">品牌契合</div>
+                            <div class="stat-value stat-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="info-description">
+                        禅意美学的极简设计。电台以圆点形式分布在5层同心半圆上，点击触发水波纹扩散动画。98%的留白空间创造宁静感，与WaveBox的极简哲学完美契合。纯文字信息显示，无背景装饰。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <section class="comparison-section">
+            <h2 class="comparison-title">方案对比</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>评估维度</th>
+                        <th>01 Braun</th>
+                        <th>02 Vinyl</th>
+                        <th>03 Compass</th>
+                        <th>04 Orbital</th>
+                        <th>05 Zen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="scheme-col">视觉效果</td>
+                        <td>★★★★☆</td>
+                        <td>★★★★★</td>
+                        <td>★★★★☆</td>
+                        <td>★★★★★</td>
+                        <td>★★★★★</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-col">易用性</td>
+                        <td>★★★★★</td>
+                        <td>★★★☆☆</td>
+                        <td>★★★★☆</td>
+                        <td>★★☆☆☆</td>
+                        <td>★★★★☆</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-col">发现性</td>
+                        <td>★★★★☆</td>
+                        <td>★★★☆☆</td>
+                        <td>★★★★★</td>
+                        <td>★★★☆☆</td>
+                        <td>★★☆☆☆</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-col">性能</td>
+                        <td>★★★★★</td>
+                        <td>★★☆☆☆</td>
+                        <td>★★★★☆</td>
+                        <td>★★☆☆☆</td>
+                        <td>★★★★★</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-col">品牌契合</td>
+                        <td>★★★★☆</td>
+                        <td>★★★★☆</td>
+                        <td>★★★☆☆</td>
+                        <td>★★★★★</td>
+                        <td>★★★★★</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-col">独特性</td>
+                        <td>★★★☆☆</td>
+                        <td>★★★★☆</td>
+                        <td>★★★★☆</td>
+                        <td>★★★★★</td>
+                        <td>★★★★★</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-col">开发时间</td>
+                        <td>2-3天</td>
+                        <td>5-7天</td>
+                        <td>4-5天</td>
+                        <td>7-10天</td>
+                        <td>2-3天</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Recommendation -->
+        <section class="recommendation">
+            <h2>推荐实现方案</h2>
+            <p>综合考虑品牌契合度、开发成本和用户体验，我们推荐以下实现策略：</p>
+            <div class="recommendation-cards">
+                <div class="rec-card primary">
+                    <h3>首选：方案05 禅意水波纹</h3>
+                    <p>最佳品牌契合 · 最低复杂度 · 独特视觉体验</p>
+                </div>
+                <div class="rec-card">
+                    <h3>备选：方案01 Braun刻度盘</h3>
+                    <p>经典收音机隐喻 · 精准控制 · 用户熟悉</p>
+                </div>
+                <div class="rec-card">
+                    <h3>未来：方案04 轨道星系</h3>
+                    <p>App Store展示效果 · v2.0高级功能</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>WaveBox UI/UX Design Proposals · 2026</p>
+            <p>设计参考：Dieter Rams · Marc Newson · Naoto Fukasawa · Jony Ive · Kenya Hara</p>
+        </footer>
+    </div>
+</body>
+</html>

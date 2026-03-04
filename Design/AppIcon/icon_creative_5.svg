@@ -1,0 +1,24 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f0518"/>
+      <stop offset="100%" style="stop-color:#0a0a0f"/>
+    </linearGradient>
+    <linearGradient id="ac5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ec4899"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+    <filter id="g5">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg5)"/>
+  <!-- 半圆弧声波 (类似WiFi) -->
+  <g filter="url(#g5)" transform="translate(512,580)">
+    <circle cx="0" cy="0" r="40" fill="url(#ac5)"/>
+    <path d="M-120 0 A120 120 0 0 1 120 0" fill="none" stroke="url(#ac5)" stroke-width="28" stroke-linecap="round"/>
+    <path d="M-220 0 A220 220 0 0 1 220 0" fill="none" stroke="url(#ac5)" stroke-width="24" stroke-linecap="round" opacity="0.7"/>
+    <path d="M-320 0 A320 320 0 0 1 320 0" fill="none" stroke="url(#ac5)" stroke-width="20" stroke-linecap="round" opacity="0.4"/>
+  </g>
+</svg>

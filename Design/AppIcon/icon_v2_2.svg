@@ -1,0 +1,82 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 背景 -->
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#12081c"/>
+      <stop offset="50%" style="stop-color:#1e0f2e"/>
+      <stop offset="100%" style="stop-color:#12081c"/>
+    </linearGradient>
+
+    <!-- 玻璃主体 -->
+    <linearGradient id="glassBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.3)"/>
+      <stop offset="30%" style="stop-color:rgba(255,255,255,0.1)"/>
+      <stop offset="70%" style="stop-color:rgba(255,255,255,0.05)"/>
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0.15)"/>
+    </linearGradient>
+
+    <!-- 紫粉渐变 -->
+    <linearGradient id="accent2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a855f7"/>
+      <stop offset="100%" style="stop-color:#ec4899"/>
+    </linearGradient>
+
+    <!-- 圆形扬声器渐变 -->
+    <radialGradient id="speakerRadial" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#ec4899"/>
+      <stop offset="60%" style="stop-color:#a855f7"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </radialGradient>
+
+    <!-- 发光 -->
+    <filter id="glow2">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1024" height="1024" rx="224" fill="url(#bg2)"/>
+
+  <!-- 蓝牙音箱主体 - 胶囊形状 -->
+  <g>
+    <!-- 阴影 -->
+    <ellipse cx="512" cy="520" rx="260" ry="280" fill="rgba(0,0,0,0.3)" filter="url(#softGlow)"/>
+
+    <!-- 主体 -->
+    <ellipse cx="512" cy="500" rx="260" ry="280" fill="url(#glassBody)" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+
+    <!-- 顶部弧形高光 -->
+    <path d="M300 380 Q512 280 724 380" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 中央大圆形扬声器 -->
+  <g filter="url(#glow2)">
+    <!-- 外圈 -->
+    <circle cx="512" cy="480" r="160" fill="none" stroke="url(#accent2)" stroke-width="4" opacity="0.6"/>
+
+    <!-- 中圈 -->
+    <circle cx="512" cy="480" r="120" fill="none" stroke="url(#accent2)" stroke-width="3" opacity="0.8"/>
+
+    <!-- 内圈核心 -->
+    <circle cx="512" cy="480" r="70" fill="url(#speakerRadial)" opacity="0.9"/>
+
+    <!-- 中心点 -->
+    <circle cx="512" cy="480" r="20" fill="rgba(255,255,255,0.9)"/>
+  </g>
+
+  <!-- 底部状态灯 -->
+  <g filter="url(#glow2)">
+    <circle cx="512" cy="700" r="12" fill="#a855f7"/>
+  </g>
+
+  <!-- 品牌细节线 -->
+  <line x1="400" y1="750" x2="624" y2="750" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round"/>
+</svg>

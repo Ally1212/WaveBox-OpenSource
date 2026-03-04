@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaveBox - 左半圆转盘设计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #000000;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --text-primary: #F5F5F7;
+            --text-secondary: #A1A1A6;
+            --text-dim: #6E6E73;
+            --titanium-silver: #B8B9BB;
+            --titanium-gray: #848789;
+            --violet-primary: #8B5CF6;
+            --pink-primary: #EC4899;
+            --live-green: #34D399;
+            --orange-warm: #F97316;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .designer-tags {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .designer-tag {
+            padding: 6px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Phone Grid */
+        .phones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .phone-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .phone-title {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .phone-title h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .phone-title .designer {
+            font-size: 13px;
+            color: var(--violet-primary);
+        }
+
+        .phone-title .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            color: white;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        /* Phone Frame */
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: var(--bg-deep);
+            border-radius: 55px;
+            border: 4px solid #1C1C1E;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.6);
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 126px;
+            height: 34px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+
+        .phone-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ========================================
+           SCHEME A: Naoto Fukasawa - 无意识设计
+           ======================================== */
+        .scheme-a .left-dial {
+            width: 200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .scheme-a .dial-arc {
+            position: absolute;
+            left: -100px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 500px;
+            border: 2px solid var(--border-glass);
+            border-left: none;
+            border-radius: 0 250px 250px 0;
+            background: radial-gradient(ellipse at left center, rgba(139, 92, 246, 0.06) 0%, transparent 70%);
+        }
+
+        .scheme-a .dial-items {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 500px;
+        }
+
+        .scheme-a .dial-item {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform-origin: left center;
+            display: flex;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .scheme-a .item-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .scheme-a .dial-item.active .item-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(236, 72, 153, 0.15));
+            border-color: var(--violet-primary);
+            transform: translateX(10px) scale(1.08);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+        }
+
+        .scheme-a .item-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .scheme-a .item-info {
+            text-align: left;
+        }
+
+        .scheme-a .item-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .scheme-a .item-freq {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Pointer A */
+        .scheme-a .dial-pointer {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+        }
+
+        .scheme-a .pointer-line {
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pink-primary), var(--violet-primary));
+            border-radius: 2px;
+            box-shadow: 0 0 15px var(--violet-primary);
+        }
+
+        .scheme-a .pointer-dot {
+            width: 14px;
+            height: 14px;
+            background: var(--violet-primary);
+            border-radius: 50%;
+            margin-left: -2px;
+            box-shadow: 0 0 20px var(--violet-primary);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            flex: 1;
+            padding: 70px 24px 40px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .current-station {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .station-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(52, 211, 153, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--live-green);
+            margin-bottom: 16px;
+        }
+
+        .station-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--live-green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        .station-icon-large {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 16px;
+            box-shadow: 0 20px 50px rgba(139, 92, 246, 0.4);
+        }
+
+        .station-name-large {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .station-freq-large {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        /* Info Card */
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 20px;
+            flex: 1;
+            overflow: auto;
+        }
+
+        .info-section {
+            margin-bottom: 16px;
+        }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .rating {
+            color: #FFD700;
+            letter-spacing: 1px;
+        }
+
+        /* Swipe Hint */
+        .swipe-hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: auto;
+        }
+
+        .swipe-icon {
+            font-size: 18px;
+            animation: swipeAnim 2s ease-in-out infinite;
+        }
+
+        @keyframes swipeAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* ========================================
+           SCHEME B: Dieter Rams - 功能主义
+           ======================================== */
+        .scheme-b .left-dial {
+            width: 180px;
+            position: relative;
+        }
+
+        .scheme-b .dial-arc {
+            position: absolute;
+            left: -90px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 180px;
+            height: 480px;
+            border: 3px solid var(--titanium-gray);
+            border-left: none;
+            border-radius: 0 240px 240px 0;
+        }
+
+        .scheme-b .dial-scale {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 180px;
+            height: 480px;
+        }
+
+        .scheme-b .scale-item {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform-origin: left center;
+            display: flex;
+            align-items: center;
+        }
+
+        .scheme-b .scale-tick {
+            height: 3px;
+            background: var(--titanium-silver);
+            transition: all 0.3s ease;
+        }
+
+        .scheme-b .scale-item.major .scale-tick {
+            width: 35px;
+            height: 4px;
+            background: var(--text-primary);
+        }
+
+        .scheme-b .scale-item.minor .scale-tick {
+            width: 20px;
+        }
+
+        .scheme-b .scale-item.active .scale-tick {
+            background: var(--orange-warm);
+            box-shadow: 0 0 12px var(--orange-warm);
+        }
+
+        .scheme-b .scale-label {
+            margin-left: 8px;
+            font-size: 11px;
+            color: var(--text-dim);
+            font-family: 'SF Mono', monospace;
+            white-space: nowrap;
+        }
+
+        .scheme-b .scale-item.major .scale-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .scheme-b .scale-item.active .scale-label {
+            color: var(--orange-warm);
+        }
+
+        /* Needle B */
+        .scheme-b .dial-needle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 70px;
+            height: 4px;
+            background: #FF3B30;
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(255, 59, 48, 0.6);
+        }
+
+        .scheme-b .dial-needle::before {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background: var(--titanium-silver);
+            border-radius: 50%;
+            border: 3px solid var(--bg-deep);
+        }
+
+        /* Frequency Display B */
+        .scheme-b .freq-display {
+            position: absolute;
+            bottom: 100px;
+            left: 20px;
+            right: 20px;
+            text-align: center;
+        }
+
+        .scheme-b .freq-number {
+            font-family: 'SF Mono', monospace;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -2px;
+        }
+
+        .scheme-b .freq-unit {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        /* ========================================
+           SCHEME C: Kenya Hara - 白の美学
+           ======================================== */
+        .scheme-c .left-dial {
+            width: 160px;
+            position: relative;
+        }
+
+        .scheme-c .dial-arc {
+            position: absolute;
+            left: -80px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 160px;
+            height: 520px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-left: none;
+            border-radius: 0 260px 260px 0;
+        }
+
+        .scheme-c .dial-dots {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 160px;
+            height: 520px;
+        }
+
+        .scheme-c .dot-item {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform-origin: left center;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .scheme-c .dot-circle {
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .scheme-c .dot-item:hover .dot-circle {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.3);
+        }
+
+        .scheme-c .dot-item.active .dot-circle {
+            width: 18px;
+            height: 18px;
+            background: var(--text-primary);
+            box-shadow: 0 0 30px rgba(255,255,255,0.5);
+        }
+
+        .scheme-c .dot-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .scheme-c .dot-item:hover .dot-label,
+        .scheme-c .dot-item.active .dot-label {
+            opacity: 1;
+            transform: translateX(0);
+            color: var(--text-primary);
+        }
+
+        /* Center Line C */
+        .scheme-c .center-line {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.3), transparent);
+        }
+
+        .scheme-c .center-line::before {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--text-primary);
+            border-radius: 50%;
+        }
+
+        /* Minimal Info C */
+        .scheme-c .minimal-info {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            text-align: left;
+            max-width: 160px;
+        }
+
+        .scheme-c .minimal-name {
+            font-size: 22px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .scheme-c .minimal-freq {
+            font-size: 14px;
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+
+        .scheme-c .minimal-desc {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 20px;
+            line-height: 1.6;
+            opacity: 0.7;
+        }
+
+        /* ========================================
+           SCHEME D: Jony Ive - 精密工艺
+           ======================================== */
+        .scheme-d .left-dial {
+            width: 220px;
+            position: relative;
+        }
+
+        .scheme-d .dial-arc {
+            position: absolute;
+            left: -110px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 220px;
+            height: 520px;
+            border: 2px solid var(--border-glass);
+            border-left: none;
+            border-radius: 0 260px 260px 0;
+            background: radial-gradient(ellipse at left center, rgba(139, 92, 246, 0.04) 0%, transparent 60%);
+        }
+
+        .scheme-d .dial-cards {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 220px;
+            height: 520px;
+        }
+
+        .scheme-d .card-item {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform-origin: left center;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .scheme-d .card-content {
+            width: 140px;
+            padding: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+
+        .scheme-d .card-item.active .card-content {
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.12), rgba(236, 72, 153, 0.08));
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateX(15px) scale(1.1);
+            box-shadow:
+                0 10px 40px rgba(139, 92, 246, 0.25),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .scheme-d .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .scheme-d .card-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .scheme-d .card-title {
+            flex: 1;
+        }
+
+        .scheme-d .card-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .scheme-d .card-freq {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .scheme-d .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .scheme-d .card-rating {
+            color: #FFD700;
+        }
+
+        /* Indicator D */
+        .scheme-d .dial-indicator {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 100px;
+            background: linear-gradient(180deg, transparent, var(--violet-primary), transparent);
+            border-radius: 2px;
+        }
+
+        /* ========================================
+           SCHEME E: Marc Newson - 有机形态
+           ======================================== */
+        .scheme-e .left-dial {
+            width: 200px;
+            position: relative;
+        }
+
+        .scheme-e .dial-arc {
+            position: absolute;
+            left: -100px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 540px;
+            border: 2px solid var(--border-glass);
+            border-left: none;
+            border-radius: 0 270px 270px 0;
+            background:
+                radial-gradient(ellipse at 0% 30%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 0% 70%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+        }
+
+        .scheme-e .dial-bubbles {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 540px;
+        }
+
+        .scheme-e .bubble-item {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform-origin: left center;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .scheme-e .bubble-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .scheme-e .bubble-item.active .bubble-content {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.15));
+            border-color: var(--violet-primary);
+            transform: translateX(20px) scale(1.15);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.35);
+            padding: 12px 18px;
+        }
+
+        .scheme-e .bubble-dot {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--violet-primary), var(--pink-primary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .scheme-e .bubble-text {
+            text-align: left;
+        }
+
+        .scheme-e .bubble-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .scheme-e .bubble-freq {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* Pointer E */
+        .scheme-e .dial-pointer {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .scheme-e .pointer-arrow {
+            width: 0;
+            height: 0;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-right: 20px solid var(--violet-primary);
+            filter: drop-shadow(0 0 10px var(--violet-primary));
+        }
+
+        /* Description Footer */
+        .phone-desc {
+            text-align: center;
+            margin-top: 20px;
+            max-width: 350px;
+        }
+
+        .phone-desc p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .phone-desc .tech {
+            font-size: 11px;
+            color: var(--violet-primary);
+            margin-top: 8px;
+            padding: 8px 16px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        /* Summary */
+        .summary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .summary h2 {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .summary-table th {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-table td {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .summary-table .scheme-name {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .summary-table .recommended-row {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), transparent);
+        }
+
+        .summary-table .stars {
+            color: #FFD700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>左半圆转盘设计</h1>
+            <p>半圆弧线在屏幕左侧 · 电台沿弧线分布 · 右侧显示详情</p>
+            <div class="designer-tags">
+                <span class="designer-tag">Naoto Fukasawa 深泽直人</span>
+                <span class="designer-tag">Dieter Rams</span>
+                <span class="designer-tag">Kenya Hara 原研哉</span>
+                <span class="designer-tag">Jony Ive</span>
+                <span class="designer-tag">Marc Newson</span>
+            </div>
+        </header>
+
+        <div class="phones-grid">
+            <!-- Scheme A: Naoto Fukasawa -->
+            <div class="phone-wrapper">
+                <div class="phone-title">
+                    <h3>方案 A · 无意识卡片 <span class="badge">推荐</span></h3>
+                    <div class="designer">Naoto Fukasawa 深泽直人</div>
+                </div>
+                <div class="phone-frame scheme-a">
+                    <div class="phone-notch"></div>
+                    <div class="phone-content">
+                        <div class="left-dial">
+                            <div class="dial-arc"></div>
+                            <div class="dial-items">
+                                <div class="dial-item" style="transform: translateY(-50%) rotate(-50deg) translateX(90px);">
+                                    <div class="item-card" style="transform: rotate(50deg);">
+                                        <div class="item-icon">🌏</div>
+                                        <div class="item-info">
+                                            <div class="item-name">KEXP</div>
+                                            <div class="item-freq">FM 90.3</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dial-item" style="transform: translateY(-50%) rotate(-30deg) translateX(90px);">
+                                    <div class="item-card" style="transform: rotate(30deg);">
+                                        <div class="item-icon">🇸🇬</div>
+                                        <div class="item-info">
+                                            <div class="item-name">YES 933</div>
+                                            <div class="item-freq">FM 93.3</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dial-item" style="transform: translateY(-50%) rotate(-10deg) translateX(90px);">
+                                    <div class="item-card" style="transform: rotate(10deg);">
+                                        <div class="item-icon">📰</div>
+                                        <div class="item-info">
+                                            <div class="item-name">中国之声</div>
+                                            <div class="item-freq">FM 106.1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dial-item active" style="transform: translateY(-50%) rotate(10deg) translateX(90px);">
+                                    <div class="item-card" style="transform: rotate(-10deg) translateX(10px) scale(1.08);">
+                                        <div class="item-icon">🚗</div>
+                                        <div class="item-info">
+                                            <div class="item-name">北京交通</div>
+                                            <div class="item-freq">FM 103.9</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dial-item" style="transform: translateY(-50%) rotate(30deg) translateX(90px);">
+                                    <div class="item-card" style="transform: rotate(-30deg);">
+                                        <div class="item-icon">🎵</div>
+                                        <div class="item-info">
+                                            <div class="item-name">动感101</div>
+                                            <div class="item-freq">FM 101.7</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dial-item" style="transform: translateY(-50%) rotate(50deg) translateX(90px);">
+                                    <div class="item-card" style="transform: rotate(-50deg);">
+                                        <div class="item-icon">🎸</div>
+                                        <div class="item-info">
+                                            <div class="item-name">CRI Hit</div>
+                                            <div class="item-freq">FM 88.7</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dial-pointer">
+                                <div class="pointer-line"></div>
+                                <div class="pointer-dot"></div>
+                            </div>
+                        </div>
+                        <div class="right-panel">
+                            <div class="current-station">
+                                <div class="station-badge">
+                                    <span class="dot"></span>
+                                    直播中
+                                </div>
+                                <div class="station-icon-large">🚗</div>
+                                <div class="station-name-large">北京交通广播</div>
+                                <div class="station-freq-large">FM 103.9 MHz</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-section">
+                                    <div class="info-section-title">基本信息</div>
+                                    <div class="info-row">
+                                        <span class="info-label">类型</span>
+                                        <span class="info-value">交通广播</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">影响力</span>
+                                        <span class="info-value rating">★★★★★</span>
+                                    </div>
+                                </div>
+                                <div class="info-section">
+                                    <div class="info-section-title">详情</div>
+                                    <div class="info-row">
+                                        <span class="info-label">覆盖范围</span>
+                                        <span class="info-value">北京及周边</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">特色节目</span>
+                                        <span class="info-value">一路畅通</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">目标听众</span>
+                                        <span class="info-value">通勤人群</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swipe-hint">
+                                <span class="swipe-icon">↕️</span>
+                                上下滑动切换电台
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone-desc">
+                    <p>深泽直人"无意识设计"理念。卡片自然沿弧线分布，选中项微微突出，信息层次分明。</p>
+                    <span class="tech">GeometryReader + rotationEffect + spring</span>
+                </div>
+            </div>
+
+            <!-- Scheme B: Dieter Rams -->
+            <div class="phone-wrapper">
+                <div class="phone-title">
+                    <h3>方案 B · 功能刻度盘</h3>
+                    <div class="designer">Dieter Rams</div>
+                </div>
+                <div class="phone-frame scheme-b">
+                    <div class="phone-notch"></div>
+                    <div class="phone-content">
+                        <div class="left-dial">
+                            <div class="dial-arc"></div>
+                            <div class="dial-scale">
+                                <div class="scale-item major" style="transform: translateY(-50%) rotate(-60deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(60deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(60deg);">88.7</div>
+                                </div>
+                                <div class="scale-item minor" style="transform: translateY(-50%) rotate(-48deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(48deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(48deg);">93.3</div>
+                                </div>
+                                <div class="scale-item major" style="transform: translateY(-50%) rotate(-36deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(36deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(36deg);">96.6</div>
+                                </div>
+                                <div class="scale-item minor" style="transform: translateY(-50%) rotate(-24deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(24deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(24deg);">99.2</div>
+                                </div>
+                                <div class="scale-item major" style="transform: translateY(-50%) rotate(-12deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(12deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(12deg);">101.7</div>
+                                </div>
+                                <div class="scale-item minor active" style="transform: translateY(-50%) rotate(0deg) translateX(85px);">
+                                    <div class="scale-tick"></div>
+                                    <div class="scale-label">103.9</div>
+                                </div>
+                                <div class="scale-item major" style="transform: translateY(-50%) rotate(12deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(-12deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(-12deg);">105.7</div>
+                                </div>
+                                <div class="scale-item minor" style="transform: translateY(-50%) rotate(24deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(-24deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(-24deg);">106.1</div>
+                                </div>
+                                <div class="scale-item major" style="transform: translateY(-50%) rotate(36deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(-36deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(-36deg);">107.5</div>
+                                </div>
+                                <div class="scale-item minor" style="transform: translateY(-50%) rotate(48deg) translateX(85px);">
+                                    <div class="scale-tick" style="transform: rotate(-48deg);"></div>
+                                    <div class="scale-label" style="transform: rotate(-48deg);">108.0</div>
+                                </div>
+                            </div>
+                            <div class="dial-needle"></div>
+                        </div>
+                        <div class="right-panel">
+                            <div class="current-station">
+                                <div class="station-badge">
+                                    <span class="dot"></span>
+                                    直播中
+                                </div>
+                                <div class="station-icon-large">🚗</div>
+                                <div class="station-name-large">北京交通广播</div>
+                                <div class="station-freq-large">FM 103.9 MHz</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-section">
+                                    <div class="info-section-title">基本信息</div>
+                                    <div class="info-row">
+                                        <span class="info-label">类型</span>
+                                        <span class="info-value">交通广播</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">影响力</span>
+                                        <span class="info-value rating">★★★★★</span>
+                                    </div>
+                                </div>
+                                <div class="info-section">
+                                    <div class="info-section-title">详情</div>
+                                    <div class="info-row">
+                                        <span class="info-label">覆盖范围</span>
+                                        <span class="info-value">北京及周边</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">特色节目</span>
+                                        <span class="info-value">一路畅通</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">目标听众</span>
+                                        <span class="info-value">通勤人群</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swipe-hint">
+                                <span class="swipe-icon">↕️</span>
+                                上下滑动调频
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone-desc">
+                    <p>Dieter Rams"少即是多"。经典Braun收音机刻度盘风格，红色指针精准指示当前频率。</p>
+                    <span class="tech">Path + Canvas + sensoryFeedback</span>
+                </div>
+            </div>
+
+            <!-- Scheme C: Kenya Hara -->
+            <div class="phone-wrapper">
+                <div class="phone-title">
+                    <h3>方案 C · 白の美学</h3>
+                    <div class="designer">Kenya Hara 原研哉</div>
+                </div>
+                <div class="phone-frame scheme-c">
+                    <div class="phone-notch"></div>
+                    <div class="phone-content">
+                        <div class="left-dial">
+                            <div class="dial-arc"></div>
+                            <div class="dial-dots">
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(-50deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(50deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(50deg);">KEXP</div>
+                                </div>
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(-35deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(35deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(35deg);">YES 933</div>
+                                </div>
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(-20deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(20deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(20deg);">经济之声</div>
+                                </div>
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(-5deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(5deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(5deg);">中国之声</div>
+                                </div>
+                                <div class="dot-item active" style="transform: translateY(-50%) rotate(10deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(-10deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(-10deg); opacity: 1;">北京交通</div>
+                                </div>
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(25deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(-25deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(-25deg);">动感101</div>
+                                </div>
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(40deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(-40deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(-40deg);">Hit FM</div>
+                                </div>
+                                <div class="dot-item" style="transform: translateY(-50%) rotate(55deg) translateX(75px);">
+                                    <div class="dot-circle" style="transform: rotate(-55deg);"></div>
+                                    <div class="dot-label" style="transform: rotate(-55deg);">RTHK</div>
+                                </div>
+                            </div>
+                            <div class="center-line"></div>
+                        </div>
+                        <div class="minimal-info">
+                            <div class="minimal-name">北京交通广播</div>
+                            <div class="minimal-freq">FM 103.9 MHz</div>
+                            <div class="minimal-desc">
+                                交通广播<br>
+                                ★★★★★<br><br>
+                                覆盖北京及周边<br>
+                                特色节目：一路畅通
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone-desc">
+                    <p>原研哉"空的容器"理念。极简圆点，最大化留白，悬停时优雅显示名称。</p>
+                    <span class="tech">Circle + opacity + scaleEffect</span>
+                </div>
+            </div>
+
+            <!-- Scheme D: Jony Ive -->
+            <div class="phone-wrapper">
+                <div class="phone-title">
+                    <h3>方案 D · 精密玻璃</h3>
+                    <div class="designer">Jony Ive</div>
+                </div>
+                <div class="phone-frame scheme-d">
+                    <div class="phone-notch"></div>
+                    <div class="phone-content">
+                        <div class="left-dial">
+                            <div class="dial-arc"></div>
+                            <div class="dial-cards">
+                                <div class="card-item" style="transform: translateY(-50%) rotate(-40deg) translateX(105px);">
+                                    <div class="card-content" style="transform: rotate(40deg);">
+                                        <div class="card-header">
+                                            <div class="card-icon">🌏</div>
+                                            <div class="card-title">
+                                                <div class="card-name">KEXP Seattle</div>
+                                                <div class="card-freq">FM 90.3</div>
+                                            </div>
+                                        </div>
+                                        <div class="card-meta">
+                                            <span>独立音乐</span>
+                                            <span class="card-rating">★★★★★</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item" style="transform: translateY(-50%) rotate(-20deg) translateX(105px);">
+                                    <div class="card-content" style="transform: rotate(20deg);">
+                                        <div class="card-header">
+                                            <div class="card-icon">📰</div>
+                                            <div class="card-title">
+                                                <div class="card-name">中国之声</div>
+                                                <div class="card-freq">FM 106.1</div>
+                                            </div>
+                                        </div>
+                                        <div class="card-meta">
+                                            <span>新闻综合</span>
+                                            <span class="card-rating">★★★★★</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item active" style="transform: translateY(-50%) rotate(0deg) translateX(105px);">
+                                    <div class="card-content" style="transform: translateX(15px) scale(1.1);">
+                                        <div class="card-header">
+                                            <div class="card-icon">🚗</div>
+                                            <div class="card-title">
+                                                <div class="card-name">北京交通广播</div>
+                                                <div class="card-freq">FM 103.9</div>
+                                            </div>
+                                        </div>
+                                        <div class="card-meta">
+                                            <span>交通广播</span>
+                                            <span class="card-rating">★★★★★</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item" style="transform: translateY(-50%) rotate(20deg) translateX(105px);">
+                                    <div class="card-content" style="transform: rotate(-20deg);">
+                                        <div class="card-header">
+                                            <div class="card-icon">🎵</div>
+                                            <div class="card-title">
+                                                <div class="card-name">上海动感101</div>
+                                                <div class="card-freq">FM 101.7</div>
+                                            </div>
+                                        </div>
+                                        <div class="card-meta">
+                                            <span>流行音乐</span>
+                                            <span class="card-rating">★★★★★</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-item" style="transform: translateY(-50%) rotate(40deg) translateX(105px);">
+                                    <div class="card-content" style="transform: rotate(-40deg);">
+                                        <div class="card-header">
+                                            <div class="card-icon">🇸🇬</div>
+                                            <div class="card-title">
+                                                <div class="card-name">YES 933</div>
+                                                <div class="card-freq">FM 93.3</div>
+                                            </div>
+                                        </div>
+                                        <div class="card-meta">
+                                            <span>华语流行</span>
+                                            <span class="card-rating">★★★★★</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dial-indicator"></div>
+                        </div>
+                        <div class="right-panel" style="padding-top: 80px;">
+                            <div class="current-station">
+                                <div class="station-badge">
+                                    <span class="dot"></span>
+                                    直播中
+                                </div>
+                                <div class="station-icon-large">🚗</div>
+                                <div class="station-name-large">北京交通广播</div>
+                                <div class="station-freq-large">FM 103.9 MHz</div>
+                            </div>
+                            <div class="swipe-hint" style="margin-top: 40px;">
+                                <span class="swipe-icon">↕️</span>
+                                上下滑动切换
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone-desc">
+                    <p>Jony Ive"深度简约"。玻璃质感卡片，精细渐变和阴影，完美的iOS原生体验。</p>
+                    <span class="tech">blur + shadow + rotation3DEffect</span>
+                </div>
+            </div>
+
+            <!-- Scheme E: Marc Newson -->
+            <div class="phone-wrapper">
+                <div class="phone-title">
+                    <h3>方案 E · 有机气泡</h3>
+                    <div class="designer">Marc Newson</div>
+                </div>
+                <div class="phone-frame scheme-e">
+                    <div class="phone-notch"></div>
+                    <div class="phone-content">
+                        <div class="left-dial">
+                            <div class="dial-arc"></div>
+                            <div class="dial-bubbles">
+                                <div class="bubble-item" style="transform: translateY(-50%) rotate(-45deg) translateX(95px);">
+                                    <div class="bubble-content" style="transform: rotate(45deg);">
+                                        <div class="bubble-dot">🌏</div>
+                                        <div class="bubble-text">
+                                            <div class="bubble-name">KEXP</div>
+                                            <div class="bubble-freq">FM 90.3</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bubble-item" style="transform: translateY(-50%) rotate(-25deg) translateX(95px);">
+                                    <div class="bubble-content" style="transform: rotate(25deg);">
+                                        <div class="bubble-dot">🇸🇬</div>
+                                        <div class="bubble-text">
+                                            <div class="bubble-name">YES 933</div>
+                                            <div class="bubble-freq">FM 93.3</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bubble-item" style="transform: translateY(-50%) rotate(-5deg) translateX(95px);">
+                                    <div class="bubble-content" style="transform: rotate(5deg);">
+                                        <div class="bubble-dot">📰</div>
+                                        <div class="bubble-text">
+                                            <div class="bubble-name">中国之声</div>
+                                            <div class="bubble-freq">FM 106.1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bubble-item active" style="transform: translateY(-50%) rotate(15deg) translateX(95px);">
+                                    <div class="bubble-content" style="transform: rotate(-15deg) translateX(20px) scale(1.15);">
+                                        <div class="bubble-dot">🚗</div>
+                                        <div class="bubble-text">
+                                            <div class="bubble-name">北京交通</div>
+                                            <div class="bubble-freq">FM 103.9</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bubble-item" style="transform: translateY(-50%) rotate(35deg) translateX(95px);">
+                                    <div class="bubble-content" style="transform: rotate(-35deg);">
+                                        <div class="bubble-dot">🎵</div>
+                                        <div class="bubble-text">
+                                            <div class="bubble-name">动感101</div>
+                                            <div class="bubble-freq">FM 101.7</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bubble-item" style="transform: translateY(-50%) rotate(55deg) translateX(95px);">
+                                    <div class="bubble-content" style="transform: rotate(-55deg);">
+                                        <div class="bubble-dot">🎸</div>
+                                        <div class="bubble-text">
+                                            <div class="bubble-name">CRI Hit</div>
+                                            <div class="bubble-freq">FM 88.7</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dial-pointer">
+                                <div class="pointer-arrow"></div>
+                            </div>
+                        </div>
+                        <div class="right-panel">
+                            <div class="current-station">
+                                <div class="station-badge">
+                                    <span class="dot"></span>
+                                    直播中
+                                </div>
+                                <div class="station-icon-large">🚗</div>
+                                <div class="station-name-large">北京交通广播</div>
+                                <div class="station-freq-large">FM 103.9 MHz</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-section">
+                                    <div class="info-row">
+                                        <span class="info-label">类型</span>
+                                        <span class="info-value">交通广播</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">影响力</span>
+                                        <span class="info-value rating">★★★★★</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">特色节目</span>
+                                        <span class="info-value">一路畅通</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swipe-hint">
+                                <span class="swipe-icon">↕️</span>
+                                上下滑动
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone-desc">
+                    <p>Marc Newson有机形态。圆润气泡造型，弹性动画，充满活力和趣味性。</p>
+                    <span class="tech">Capsule + spring(bounce) + shadow</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="summary">
+            <h2>方案对比</h2>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>方案</th>
+                        <th>设计师</th>
+                        <th>风格</th>
+                        <th>视觉</th>
+                        <th>易用</th>
+                        <th>品牌契合</th>
+                        <th>开发</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="recommended-row">
+                        <td class="scheme-name">A · 无意识卡片 ⭐</td>
+                        <td>深泽直人</td>
+                        <td>自然直觉</td>
+                        <td class="stars">★★★★★</td>
+                        <td class="stars">★★★★★</td>
+                        <td class="stars">★★★★★</td>
+                        <td>3天</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-name">B · 功能刻度盘</td>
+                        <td>Dieter Rams</td>
+                        <td>经典精准</td>
+                        <td class="stars">★★★★☆</td>
+                        <td class="stars">★★★★★</td>
+                        <td class="stars">★★★★☆</td>
+                        <td>2天</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-name">C · 白の美学</td>
+                        <td>原研哉</td>
+                        <td>极简留白</td>
+                        <td class="stars">★★★★★</td>
+                        <td class="stars">★★★☆☆</td>
+                        <td class="stars">★★★★★</td>
+                        <td>2天</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-name">D · 精密玻璃</td>
+                        <td>Jony Ive</td>
+                        <td>iOS原生</td>
+                        <td class="stars">★★★★★</td>
+                        <td class="stars">★★★★☆</td>
+                        <td class="stars">★★★★★</td>
+                        <td>4天</td>
+                    </tr>
+                    <tr>
+                        <td class="scheme-name">E · 有机气泡</td>
+                        <td>Marc Newson</td>
+                        <td>活泼有趣</td>
+                        <td class="stars">★★★★☆</td>
+                        <td class="stars">★★★★★</td>
+                        <td class="stars">★★★★☆</td>
+                        <td>3天</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

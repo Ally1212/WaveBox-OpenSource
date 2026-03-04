@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>方案B - 仪表盘风格 | WaveBox</title>
+    <style>
+        /*
+        ===================================
+        设计说明：汽车仪表盘/收音机风格
+        ===================================
+
+        设计理念：
+        - 模拟汽车收音机和仪表盘的界面
+        - 大型旋钮调频，适合车载使用
+        - 霓虹灯管显示效果
+        - 金属质感和发光效果
+
+        核心交互：
+        - 旋转调频旋钮切换电台
+        - 大按钮适合驾驶时操作
+        - 频率刻度盘指示当前位置
+        */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            width: 375px;
+            height: 812px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #0D0D0D 0%, #1A1A1A 50%, #0D0D0D 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 金属纹理背景 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 50%),
+                linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.3) 100%);
+            pointer-events: none;
+        }
+
+        .container {
+            padding: 60px 24px 40px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部车载模式标识 */
+        .top-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .car-mode-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(180deg, #2A2A2A 0%, #1A1A1A 100%);
+            border: 1px solid #333;
+            border-radius: 8px;
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.1),
+                0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .car-mode-badge svg {
+            width: 18px;
+            height: 18px;
+            fill: #00D4AA;
+        }
+
+        .car-mode-badge span {
+            color: #00D4AA;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* 频率显示屏 */
+        .display-panel {
+            background: linear-gradient(180deg, #0A1520 0%, #0D1A25 100%);
+            border: 2px solid #1A3040;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow:
+                inset 0 0 30px rgba(0, 200, 160, 0.05),
+                0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .frequency-display {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .freq-number {
+            font-size: 56px;
+            font-weight: 300;
+            font-family: "SF Pro Display", -apple-system, sans-serif;
+            color: #00D4AA;
+            text-shadow:
+                0 0 10px rgba(0, 212, 170, 0.5),
+                0 0 20px rgba(0, 212, 170, 0.3),
+                0 0 40px rgba(0, 212, 170, 0.2);
+            letter-spacing: 4px;
+        }
+
+        .freq-unit {
+            font-size: 20px;
+            color: rgba(0, 212, 170, 0.6);
+            margin-left: 8px;
+        }
+
+        .station-display {
+            text-align: center;
+        }
+
+        .station-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: #FFF;
+            margin-bottom: 4px;
+        }
+
+        .station-type {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* 频率刻度盘 */
+        .freq-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-bottom: 4px;
+            position: relative;
+        }
+
+        .freq-scale::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #1A3040, transparent);
+        }
+
+        .freq-mark {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+            z-index: 1;
+        }
+
+        .freq-indicator {
+            position: absolute;
+            top: 50%;
+            left: 20%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 12px;
+            background: #00D4AA;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(0, 212, 170, 0.8);
+            transition: left 0.3s ease;
+        }
+
+        /* 调频旋钮区域 */
+        .tuning-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .tuning-knob-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 20px;
+        }
+
+        /* 旋钮底座 */
+        .knob-base {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(145deg, #2A2A2A 0%, #1A1A1A 100%);
+            border-radius: 50%;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 2px 4px rgba(255, 255, 255, 0.1);
+        }
+
+        /* 旋钮 */
+        .tuning-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(145deg, #3A3A3A 0%, #252525 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.4),
+                inset 0 0 20px rgba(0, 0, 0, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.1s ease;
+        }
+
+        .tuning-knob::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, #404040 0%, #2A2A2A 100%);
+            border-radius: 50%;
+        }
+
+        /* 旋钮指示器 */
+        .knob-indicator {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 20px;
+            background: #00D4AA;
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(0, 212, 170, 0.8);
+        }
+
+        /* 旋钮刻度 */
+        .knob-marks {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+        }
+
+        .knob-mark {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            transform-origin: center 100px;
+        }
+
+        .tuning-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* 控制按钮区 */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, #2A2A2A 0%, #1A1A1A 100%);
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(2px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: #888;
+        }
+
+        .control-btn.play {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, #00D4AA 0%, #00A080 100%);
+            border: none;
+            box-shadow:
+                0 8px 24px rgba(0, 212, 170, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .control-btn.play svg {
+            width: 32px;
+            height: 32px;
+            fill: #FFF;
+        }
+
+        .control-btn.play:active {
+            box-shadow:
+                0 4px 12px rgba(0, 212, 170, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        /* 底部功能区 */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .bottom-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
+            background: linear-gradient(180deg, #1A1A1A 0%, #141414 100%);
+            border: 1px solid #2A2A2A;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bottom-btn:active {
+            transform: scale(0.98);
+        }
+
+        .bottom-btn.active {
+            background: linear-gradient(180deg, rgba(0, 212, 170, 0.2) 0%, rgba(0, 212, 170, 0.1) 100%);
+            border-color: rgba(0, 212, 170, 0.4);
+            color: #00D4AA;
+        }
+
+        .bottom-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* 定时弹窗 */
+        .timer-modal {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, #1A1A1A 0%, #0D0D0D 100%);
+            border-radius: 24px 24px 0 0;
+            padding: 24px 24px 40px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+            transition: bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+
+        .timer-modal.show {
+            bottom: 0;
+        }
+
+        .timer-handle {
+            width: 36px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+
+        .timer-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #00D4AA;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .timer-option {
+            padding: 16px;
+            background: rgba(0, 212, 170, 0.05);
+            border: 1px solid rgba(0, 212, 170, 0.2);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .timer-option.selected {
+            background: rgba(0, 212, 170, 0.2);
+            border-color: rgba(0, 212, 170, 0.5);
+        }
+
+        .timer-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #00D4AA;
+            display: block;
+        }
+
+        .timer-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 99;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 波形动画 */
+        .waveform {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 30px;
+            margin-top: 12px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: linear-gradient(180deg, #00D4AA 0%, rgba(0, 212, 170, 0.3) 100%);
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(1) { height: 40%; animation-delay: 0s; }
+        .wave-bar:nth-child(2) { height: 70%; animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { height: 50%; animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { height: 90%; animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { height: 60%; animation-delay: 0.4s; }
+        .wave-bar:nth-child(6) { height: 80%; animation-delay: 0.5s; }
+        .wave-bar:nth-child(7) { height: 45%; animation-delay: 0.6s; }
+        .wave-bar:nth-child(8) { height: 65%; animation-delay: 0.7s; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.5); }
+        }
+
+        .waveform.paused .wave-bar {
+            animation-play-state: paused;
+            transform: scaleY(0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部 -->
+        <div class="top-bar">
+            <div class="car-mode-badge">
+                <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+                <span>车载模式</span>
+            </div>
+        </div>
+
+        <!-- 显示屏 -->
+        <div class="display-panel">
+            <div class="frequency-display">
+                <span class="freq-number" id="freqNumber">103.9</span>
+                <span class="freq-unit">MHz</span>
+            </div>
+            <div class="station-display">
+                <div class="station-name" id="stationName">北京交通广播</div>
+                <div class="station-type" id="stationType">交通广播</div>
+            </div>
+            <div class="waveform" id="waveform">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+        </div>
+
+        <!-- 频率刻度 -->
+        <div class="freq-scale">
+            <span class="freq-mark">88</span>
+            <span class="freq-mark">92</span>
+            <span class="freq-mark">96</span>
+            <span class="freq-mark">100</span>
+            <span class="freq-mark">104</span>
+            <span class="freq-mark">108</span>
+            <div class="freq-indicator" id="freqIndicator"></div>
+        </div>
+
+        <!-- 调频旋钮 -->
+        <div class="tuning-section">
+            <div class="tuning-knob-container">
+                <div class="knob-base"></div>
+                <div class="tuning-knob" id="tuningKnob">
+                    <div class="knob-indicator"></div>
+                </div>
+            </div>
+            <div class="tuning-label">旋转调频</div>
+        </div>
+
+        <!-- 控制按钮 -->
+        <div class="controls">
+            <div class="control-btn" id="prevBtn">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </div>
+            <div class="control-btn play" id="playBtn">
+                <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="control-btn" id="nextBtn">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </div>
+        </div>
+
+        <!-- 底部功能 -->
+        <div class="bottom-bar">
+            <div class="bottom-btn" id="timerBtn">
+                <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+                <span id="timerText">定时关闭</span>
+            </div>
+            <div class="bottom-btn" id="favBtn">
+                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>收藏</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 定时弹窗 -->
+    <div class="overlay" id="overlay"></div>
+    <div class="timer-modal" id="timerModal">
+        <div class="timer-handle"></div>
+        <div class="timer-title">定时关闭</div>
+        <div class="timer-options">
+            <div class="timer-option" data-value="15"><span class="timer-value">15</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="30"><span class="timer-value">30</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="45"><span class="timer-value">45</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="60"><span class="timer-value">60</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="90"><span class="timer-value">90</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="0"><span class="timer-value">✕</span><span class="timer-label">不定时</span></div>
+        </div>
+    </div>
+
+    <script>
+        const stations = [
+            { name: '北京交通广播', freq: '103.9', type: '交通广播' },
+            { name: '中国之声', freq: '106.1', type: '新闻广播' },
+            { name: 'CRI Hit FM', freq: '88.7', type: '音乐广播' },
+            { name: '上海动感101', freq: '101.7', type: '音乐广播' },
+            { name: '经济之声', freq: '96.6', type: '财经广播' }
+        ];
+
+        let currentIndex = 0;
+        let isPlaying = false;
+        let knobAngle = 0;
+
+        const freqNumber = document.getElementById('freqNumber');
+        const stationName = document.getElementById('stationName');
+        const stationType = document.getElementById('stationType');
+        const freqIndicator = document.getElementById('freqIndicator');
+        const tuningKnob = document.getElementById('tuningKnob');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const waveform = document.getElementById('waveform');
+
+        function updateStation() {
+            const station = stations[currentIndex];
+            freqNumber.textContent = station.freq;
+            stationName.textContent = station.name;
+            stationType.textContent = station.type;
+
+            // 更新频率指示器位置
+            const freq = parseFloat(station.freq);
+            const position = ((freq - 88) / 20) * 100;
+            freqIndicator.style.left = `${position}%`;
+
+            // 更新旋钮角度
+            knobAngle = (currentIndex / (stations.length - 1)) * 270 - 135;
+            tuningKnob.style.transform = `translate(-50%, -50%) rotate(${knobAngle}deg)`;
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+                waveform.classList.remove('paused');
+            } else {
+                playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                waveform.classList.add('paused');
+            }
+        }
+
+        playBtn.addEventListener('click', togglePlay);
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + stations.length) % stations.length;
+            updateStation();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % stations.length;
+            updateStation();
+        });
+
+        // 旋钮交互
+        let isDragging = false;
+        let startAngle = 0;
+
+        tuningKnob.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            const rect = tuningKnob.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            startAngle = Math.atan2(e.touches[0].clientY - centerY, e.touches[0].clientX - centerX);
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const rect = tuningKnob.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const currentAngle = Math.atan2(e.touches[0].clientY - centerY, e.touches[0].clientX - centerX);
+            const deltaAngle = (currentAngle - startAngle) * (180 / Math.PI);
+
+            if (Math.abs(deltaAngle) > 30) {
+                if (deltaAngle > 0) {
+                    currentIndex = (currentIndex + 1) % stations.length;
+                } else {
+                    currentIndex = (currentIndex - 1 + stations.length) % stations.length;
+                }
+                updateStation();
+                startAngle = currentAngle;
+            }
+        });
+
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        // 定时功能
+        const timerBtn = document.getElementById('timerBtn');
+        const timerText = document.getElementById('timerText');
+        const timerModal = document.getElementById('timerModal');
+        const overlay = document.getElementById('overlay');
+
+        timerBtn.addEventListener('click', () => {
+            timerModal.classList.add('show');
+            overlay.classList.add('show');
+        });
+
+        overlay.addEventListener('click', () => {
+            timerModal.classList.remove('show');
+            overlay.classList.remove('show');
+        });
+
+        document.querySelectorAll('.timer-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.timer-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+
+                const value = parseInt(option.dataset.value);
+                if (value > 0) {
+                    timerText.textContent = `${value}分钟`;
+                    timerBtn.classList.add('active');
+                } else {
+                    timerText.textContent = '定时关闭';
+                    timerBtn.classList.remove('active');
+                }
+
+                setTimeout(() => {
+                    timerModal.classList.remove('show');
+                    overlay.classList.remove('show');
+                }, 200);
+            });
+        });
+
+        // 初始化
+        updateStation();
+        waveform.classList.add('paused');
+    </script>
+</body>
+</html>

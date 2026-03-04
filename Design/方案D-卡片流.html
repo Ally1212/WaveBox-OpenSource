@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>方案D - 卡片流风格 | WaveBox</title>
+    <style>
+        /*
+        ===================================
+        设计说明：卡片流风格
+        ===================================
+
+        设计理念：
+        - 电台以卡片形式展示，类似Tinder的交互
+        - 卡片堆叠效果，突显当前选中
+        - 滑动切换，左右滑动或点击切换
+        - 轻量化设计，信息层级清晰
+        - 卡片翻转动画切换电台
+        */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            width: 375px;
+            height: 812px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            padding: 60px 0 40px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部栏 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            background: #FFF;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .menu-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #64748B;
+        }
+
+        /* 卡片区域 */
+        .cards-section {
+            flex: 1;
+            position: relative;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cards-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            perspective: 1000px;
+        }
+
+        /* 电台卡片 */
+        .station-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: #FFF;
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .station-card.card-0 {
+            z-index: 3;
+            transform: translateY(0) scale(1);
+        }
+
+        .station-card.card-1 {
+            z-index: 2;
+            transform: translateY(20px) scale(0.95);
+            opacity: 0.8;
+        }
+
+        .station-card.card-2 {
+            z-index: 1;
+            transform: translateY(40px) scale(0.9);
+            opacity: 0.6;
+        }
+
+        .station-card.card-hidden {
+            transform: translateY(60px) scale(0.85);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .station-card.swiping-left {
+            transform: translateX(-100%) rotate(-10deg);
+            opacity: 0;
+        }
+
+        .station-card.swiping-right {
+            transform: translateX(100%) rotate(10deg);
+            opacity: 0;
+        }
+
+        /* 卡片顶部 - 分类标签 */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .category-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .category-tag.traffic {
+            background: rgba(244, 114, 182, 0.15);
+            color: #EC4899;
+        }
+
+        .category-tag.news {
+            background: rgba(251, 191, 36, 0.15);
+            color: #F59E0B;
+        }
+
+        .category-tag.music {
+            background: rgba(139, 92, 246, 0.15);
+            color: #8B5CF6;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #22C55E;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .live-text {
+            font-size: 12px;
+            color: #22C55E;
+            font-weight: 600;
+        }
+
+        /* 卡片主体 */
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .station-icon-wrapper {
+            width: 120px;
+            height: 120px;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .station-icon-wrapper.traffic {
+            background: linear-gradient(135deg, #F472B6 0%, #EC4899 100%);
+        }
+
+        .station-icon-wrapper.news {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+        }
+
+        .station-icon-wrapper.music {
+            background: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 100%);
+        }
+
+        .station-icon {
+            font-size: 56px;
+        }
+
+        .station-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1E293B;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .station-freq {
+            font-size: 16px;
+            color: #64748B;
+            font-weight: 500;
+        }
+
+        /* 波形可视化 */
+        .mini-visualizer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 32px;
+            margin-top: 20px;
+        }
+
+        .mini-bar {
+            width: 4px;
+            background: linear-gradient(180deg, #667EEA 0%, #764BA2 100%);
+            border-radius: 2px;
+            animation: miniwave 1s ease-in-out infinite;
+        }
+
+        .mini-bar:nth-child(1) { height: 40%; animation-delay: 0s; }
+        .mini-bar:nth-child(2) { height: 70%; animation-delay: 0.15s; }
+        .mini-bar:nth-child(3) { height: 50%; animation-delay: 0.3s; }
+        .mini-bar:nth-child(4) { height: 80%; animation-delay: 0.45s; }
+        .mini-bar:nth-child(5) { height: 60%; animation-delay: 0.6s; }
+
+        @keyframes miniwave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.5); }
+        }
+
+        .mini-visualizer.paused .mini-bar {
+            animation: none;
+            height: 30% !important;
+            opacity: 0.5;
+        }
+
+        /* 卡片底部按钮 */
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .card-action-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .card-action-btn.primary {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: #FFF;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .card-action-btn.secondary {
+            background: #F1F5F9;
+            color: #64748B;
+        }
+
+        .card-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .card-action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* 底部控制区 */
+        .bottom-controls {
+            padding: 24px;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #FFF;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #64748B;
+        }
+
+        .play-btn {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        .play-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: #FFF;
+        }
+
+        /* 定时按钮 */
+        .timer-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #FFF;
+            border-radius: 20px;
+            margin: 0 auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            color: #64748B;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .timer-btn.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            color: #667EEA;
+        }
+
+        .timer-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* 定时弹窗 */
+        .timer-modal {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: #FFF;
+            border-radius: 24px 24px 0 0;
+            padding: 24px 24px 40px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
+            transition: bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+
+        .timer-modal.show {
+            bottom: 0;
+        }
+
+        .timer-handle {
+            width: 36px;
+            height: 4px;
+            background: #E2E8F0;
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+
+        .timer-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1E293B;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .timer-option {
+            padding: 18px;
+            background: #F8FAFC;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .timer-option.selected {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667EEA;
+        }
+
+        .timer-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1E293B;
+            display: block;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 99;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+            <div class="logo">WaveBox</div>
+            <div class="menu-btn">
+                <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </div>
+        </div>
+
+        <!-- 卡片区域 -->
+        <div class="cards-section">
+            <div class="cards-container" id="cardsContainer">
+                <!-- 卡片将通过JS动态生成 -->
+            </div>
+        </div>
+
+        <!-- 底部控制 -->
+        <div class="bottom-controls">
+            <div class="control-buttons">
+                <div class="nav-btn" id="prevBtn">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                </div>
+                <div class="play-btn" id="playBtn">
+                    <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <div class="nav-btn" id="nextBtn">
+                    <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </div>
+            </div>
+
+            <div class="timer-btn" id="timerBtn">
+                <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+                <span id="timerText">定时关闭</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 定时弹窗 -->
+    <div class="overlay" id="overlay"></div>
+    <div class="timer-modal" id="timerModal">
+        <div class="timer-handle"></div>
+        <div class="timer-title">定时关闭</div>
+        <div class="timer-options">
+            <div class="timer-option" data-value="15"><span class="timer-value">15</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="30"><span class="timer-value">30</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="45"><span class="timer-value">45</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="60"><span class="timer-value">60</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="90"><span class="timer-value">90</span><span class="timer-label">分钟</span></div>
+            <div class="timer-option" data-value="0"><span class="timer-value">✕</span><span class="timer-label">不定时</span></div>
+        </div>
+    </div>
+
+    <script>
+        const stations = [
+            { name: '北京交通广播', freq: 'FM 103.9', icon: '🚗', category: 'traffic', categoryName: '交通广播' },
+            { name: '中国之声', freq: 'FM 106.1', icon: '🌏', category: 'news', categoryName: '新闻广播' },
+            { name: 'CRI Hit FM', freq: 'FM 88.7', icon: '🎵', category: 'music', categoryName: '音乐广播' },
+            { name: '上海动感101', freq: 'FM 101.7', icon: '🎧', category: 'music', categoryName: '音乐广播' },
+            { name: '经济之声', freq: 'FM 96.6', icon: '💬', category: 'news', categoryName: '财经广播' }
+        ];
+
+        let currentIndex = 0;
+        let isPlaying = false;
+        const cardsContainer = document.getElementById('cardsContainer');
+
+        function createCard(station, index) {
+            return `
+                <div class="station-card card-${index}" data-index="${index}">
+                    <div class="card-header">
+                        <div class="category-tag ${station.category}">
+                            <span>${station.icon}</span>
+                            <span>${station.categoryName}</span>
+                        </div>
+                        <div class="live-badge">
+                            <div class="live-dot"></div>
+                            <span class="live-text">直播</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="station-icon-wrapper ${station.category}">
+                            <span class="station-icon">${station.icon}</span>
+                        </div>
+                        <div class="station-name">${station.name}</div>
+                        <div class="station-freq">${station.freq}</div>
+                        <div class="mini-visualizer ${isPlaying ? '' : 'paused'}">
+                            <div class="mini-bar"></div>
+                            <div class="mini-bar"></div>
+                            <div class="mini-bar"></div>
+                            <div class="mini-bar"></div>
+                            <div class="mini-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCards() {
+            cardsContainer.innerHTML = '';
+            for (let i = 0; i < Math.min(3, stations.length); i++) {
+                const stationIndex = (currentIndex + i) % stations.length;
+                cardsContainer.innerHTML += createCard(stations[stationIndex], i);
+            }
+
+            // 添加滑动事件
+            const topCard = cardsContainer.querySelector('.card-0');
+            if (topCard) {
+                let startX = 0;
+                topCard.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                });
+
+                topCard.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].clientX - startX;
+                    if (Math.abs(diff) > 80) {
+                        topCard.classList.add(diff > 0 ? 'swiping-right' : 'swiping-left');
+                        setTimeout(() => {
+                            if (diff > 0) {
+                                currentIndex = (currentIndex - 1 + stations.length) % stations.length;
+                            } else {
+                                currentIndex = (currentIndex + 1) % stations.length;
+                            }
+                            renderCards();
+                        }, 300);
+                    }
+                });
+            }
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const playIcon = document.getElementById('playIcon');
+            if (isPlaying) {
+                playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+            } else {
+                playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            }
+            document.querySelectorAll('.mini-visualizer').forEach(v => {
+                v.classList.toggle('paused', !isPlaying);
+            });
+        }
+
+        document.getElementById('playBtn').addEventListener('click', togglePlay);
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            const topCard = cardsContainer.querySelector('.card-0');
+            if (topCard) {
+                topCard.classList.add('swiping-right');
+                setTimeout(() => {
+                    currentIndex = (currentIndex - 1 + stations.length) % stations.length;
+                    renderCards();
+                }, 300);
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const topCard = cardsContainer.querySelector('.card-0');
+            if (topCard) {
+                topCard.classList.add('swiping-left');
+                setTimeout(() => {
+                    currentIndex = (currentIndex + 1) % stations.length;
+                    renderCards();
+                }, 300);
+            }
+        });
+
+        // 定时功能
+        const timerBtn = document.getElementById('timerBtn');
+        const timerText = document.getElementById('timerText');
+        const timerModal = document.getElementById('timerModal');
+        const overlay = document.getElementById('overlay');
+
+        timerBtn.addEventListener('click', () => {
+            timerModal.classList.add('show');
+            overlay.classList.add('show');
+        });
+
+        overlay.addEventListener('click', () => {
+            timerModal.classList.remove('show');
+            overlay.classList.remove('show');
+        });
+
+        document.querySelectorAll('.timer-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.timer-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+
+                const value = parseInt(option.dataset.value);
+                if (value > 0) {
+                    timerText.textContent = `${value}分钟`;
+                    timerBtn.classList.add('active');
+                } else {
+                    timerText.textContent = '定时关闭';
+                    timerBtn.classList.remove('active');
+                }
+
+                setTimeout(() => {
+                    timerModal.classList.remove('show');
+                    overlay.classList.remove('show');
+                }, 200);
+            });
+        });
+
+        // 初始化
+        renderCards();
+    </script>
+</body>
+</html>
