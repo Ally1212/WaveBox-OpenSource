@@ -4,23 +4,17 @@
 
 **一款精心打造的 iOS 原生电台应用，用声音连接世界**
 
-**A beautifully crafted iOS native radio app — connecting the world through sound**
 
 [![Swift](https://img.shields.io/badge/Swift-5.9-F05138?style=flat-square&logo=swift&logoColor=white)](https://swift.org/)
 [![iOS](https://img.shields.io/badge/iOS-17.0+-000000?style=flat-square&logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-5-007AFF?style=flat-square&logo=swift&logoColor=white)](https://developer.apple.com/xcode/swiftui/)
 [![WidgetKit](https://img.shields.io/badge/WidgetKit-Supported-34C759?style=flat-square&logo=apple&logoColor=white)](https://developer.apple.com/widgets/)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue?style=flat-square)](LICENSE)
 
-[中文](#-中文) | [English](#-english)
 
 </div>
 
 ---
-
-<a name="-中文"></a>
-
-## 🇨🇳 中文
 
 ### 简介
 
@@ -172,143 +166,12 @@ WaveBox-OpenSource/
 
 ---
 
-<a name="-english"></a>
-
-## 🇺🇸 English
-
-### About
-
-WaveBox is a native iOS radio streaming app built with SwiftUI + UIKit hybrid architecture, supporting HLS and Icecast/Shoutcast audio streams. Featuring a "Titanium Metal" design language, it delivers an immersive listening experience.
-
-Whether commuting, relaxing before sleep, or looking for background music while working, WaveBox provides a smooth and stable radio experience.
-
-### Features
-
-| Feature | Description |
-|---------|-------------|
-| Live Radio | HLS (m3u8) and Icecast/Shoutcast stream support |
-| Background Playback | Full background audio + lock screen controls |
-| Sleep Timer | Auto-stop with persistent timer data |
-| Favorites | One-tap station bookmarking |
-| Landscape Mode | Immersive horizontal experience via Size Classes |
-| Widgets | Now Playing + Control Console widgets |
-| Waveform Visualizer | Real-time audio waveform animation |
-| Haptic Feedback | Carefully tuned haptic interactions |
-
-### Tech Stack
-
-```
-UI Layer        SwiftUI 5 + UIKit (AppDelegate lifecycle)
-Audio Engine    AVFoundation (AVPlayer) + MediaPlayer
-Reactive        Combine framework
-Widgets         WidgetKit + App Intents
-IPC             App Group + Darwin Notification Center
-Logging         os.Logger (unified logging)
-Design System   Custom Design Tokens + Titanium theme
-Minimum         iOS 17.0
-```
-
-### Getting Started
-
-**Requirements**
-
-- Xcode 15.0+
-- iOS 17.0+ device or simulator
-- macOS Sonoma 14.0+
-
-**Build**
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/Ally1212/WaveBox-OpenSource.git
-
-# 2. Enter the project directory
-cd WaveBox-OpenSource
-
-# 3. Open with Xcode
-open WaveBox.xcodeproj
-
-# 4. Select a target device and press Run (⌘R)
-```
-
-> Zero third-party dependencies — clone and build right away.
-
-### Project Structure
-
-```
-WaveBox-OpenSource/
-├── WaveBox/                        # Main app
-│   ├── Sources/
-│   │   ├── Models/                 # Data models
-│   │   ├── Services/               # Core services (audio engine)
-│   │   ├── Views/                  # UI views + components
-│   │   ├── Extensions/             # Theme, tokens, utilities
-│   │   └── Shared/                 # Widget shared data layer
-│   └── Assets.xcassets/
-│
-├── WaveBoxWidget/                 # Widget extension
-├── Design/                        # Design resources
-└── docs/                          # Technical documentation
-```
-
-### Architecture
-
-```
-┌─────────────────────────────────────────┐
-│              Views (SwiftUI)            │
-├─────────────────────────────────────────┤
-│           AppState (@MainActor)         │
-│   Playback / Stations / Favorites       │
-├─────────────────────────────────────────┤
-│      AudioPlayerService (Singleton)     │
-│   AVPlayer / AVAudioSession / NowPlaying│
-├─────────────────────────────────────────┤
-│     Shared Layer (App Group)            │
-├─────────────────────────────────────────┤
-│          WidgetKit Extension            │
-└─────────────────────────────────────────┘
-```
-
-### Roadmap
-
-- [x] Core playback (HLS + Icecast)
-- [x] Background audio + lock screen controls
-- [x] Sleep timer
-- [x] Widgets (Now Playing + Control Console)
-- [x] Landscape immersive mode
-- [x] Onboarding flow
-- [ ] CarPlay support
-- [ ] Podcast subscriptions
-- [ ] Local audio file playback
-- [ ] Equalizer (EQ)
-- [ ] iCloud favorites sync
-
-### Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-**Commit convention**: Semantic commits — `feat` / `fix` / `docs` / `refactor` / `test` / `chore`
-
-### Contact
-
-- **Issues**: [GitHub Issues](https://github.com/Ally1212/WaveBox-OpenSource/issues)
-- **WeChat**: 18932720715
-- **GitHub**: [@Ally1212](https://github.com/Ally1212)
-
----
-
 <div align="center">
 
-## License
+## 许可证
 
 MIT © 2025 WaveBox
 
-Made with ❤️ for radio lovers
+为电台爱好者而做
 
 </div>
